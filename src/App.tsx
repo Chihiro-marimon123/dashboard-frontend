@@ -9,7 +9,7 @@ import canadaInfographic from "./attachments/ChatGPT Image Sep 5, 2026 at 12_12_
 import unitedKingdomInfographic from "./attachments/ChatGPT Image Sep 5, 2026 at 12_12_48 AM (3).png";
 import franceInfographic from "./attachments/ChatGPT Image Sep 5, 2026 at 12_12_49 AM (4).png";
 import germanyInfographic from "./attachments/ChatGPT Image Sep 5, 2026 at 12_12_50 AM (5).png";
-import italyInfographic from "./attachments/ChatGPT Image Sep 5, 2026 at 12_12_51 AM (6).png";
+import italyRelationshipMap from "../image/image16/italy_relationship_map_2026.svg";
 import russiaInfographic from "./attachments/ChatGPT Image Sep 5, 2026 at 12_12_52 AM (7).png";
 import chinaInfographic from "./attachments/ChatGPT Image Sep 5, 2026 at 12_12_54 AM (8).png";
 import indiaInfographic from "./attachments/ChatGPT Image Sep 5, 2026 at 12_12_56 AM (9).png";
@@ -62,7 +62,7 @@ const RELATIONSHIP_INFOGRAPHICS = [
   { country: "United Kingdom", image: unitedKingdomInfographic },
   { country: "France", image: franceInfographic },
   { country: "Germany", image: germanyInfographic },
-  { country: "Italy", image: italyInfographic },
+  { country: "Italy", image: italyRelationshipMap },
   { country: "Russia", image: russiaInfographic },
   { country: "China", image: chinaInfographic },
   { country: "India", image: indiaInfographic },
@@ -119,7 +119,7 @@ const US_SLIDES = [
 ] as const;
 
 const ITALY_SLIDES = [
-  italyInfographic,
+  italyRelationshipMap,
 ] as const;
 
 const FRANCE_SLIDES = [
