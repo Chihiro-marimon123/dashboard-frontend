@@ -472,6 +472,52 @@ const QUIZ_QUESTIONS = [
   },
 ] as const;
 
+function QuizRabbit({ correct, answer }: { correct: boolean; answer: string }) {
+  return (
+    <div role="status" style={{ display: "flex", alignItems: "center", gap: 12 }}>
+      <style>{`
+        @keyframes quizHop {
+          30%, 75% { transform: translateY(-10px) rotate(-6deg) }
+          55%, 100% { transform: translateY(0) }
+        }
+        @keyframes quizDroop { from { transform: rotate(0deg) } }
+        @media (prefers-reduced-motion: no-preference) {
+          .quiz-hop { animation: quizHop .85s ease-in-out }
+          .quiz-ear { animation: quizDroop .45s ease-out }
+        }
+      `}</style>
+      <svg aria-hidden="true" width="78" height="88" viewBox="0 0 80 90" style={{ flexShrink: 0 }}>
+        <ellipse cx="40" cy="85" rx="23" ry="4" fill="#0006"/>
+        {correct && <path fill="#ffcb52" d="M9 14l2 7 6 2-6 2-2 7-2-7-6-2 6-2zM69 5l2 7 6 2-6 2-2 7-2-7-6-2 6-2z"/>}
+        <g className={correct ? "quiz-hop" : undefined} fill="#fff8ed">
+          <ellipse cx="40" cy="69" rx="18" ry="16"/>
+          {[-1, 1].map(side => (
+            <g key={side} transform={side === 1 ? undefined : "translate(80 0) scale(-1 1)"}>
+              <g className={correct ? undefined : "quiz-ear"} style={{ transformOrigin: "51px 36px", transform: correct ? "rotate(12deg)" : "rotate(60deg)" }}>
+                <ellipse cx="51" cy="21" rx="8" ry="19"/>
+                <ellipse cx="51" cy="21" rx="4" ry="13" fill="#ffadba"/>
+              </g>
+              <ellipse cx="52" cy="81" rx="9" ry="5"/>
+              <ellipse cx="58" cy="64" rx="6" ry="11" transform={correct ? "rotate(45 58 64)" : "rotate(-20 58 64)"}/>
+            </g>
+          ))}
+          <ellipse cx="40" cy="45" rx="27" ry="22"/>
+          <g fill="#ffb0bc"><ellipse cx="22" cy="51" rx="5" ry="3"/><ellipse cx="58" cy="51" rx="5" ry="3"/></g>
+          <g stroke="#422c39" strokeWidth="2.7" strokeLinecap="round" fill="none">
+            <path d={correct ? "M25 45q4-8 8 0M47 45q4-8 8 0M36 52q4 10 8 0" : "M25 43q4 5 8 0M47 43q4 5 8 0M37 56q3-5 6 0"}/>
+            <path d="M39 49h2"/>
+          </g>
+        </g>
+      </svg>
+      <div style={{ position: "relative", background: correct ? "#bcf5da" : "#ffdadc", color: "#192333", borderRadius: 14, padding: "10px 15px", fontSize: 14 }}>
+        <span aria-hidden="true" style={{ position: "absolute", left: -5, top: "50%", width: 12, height: 12, background: "inherit", transform: "translateY(-50%) rotate(45deg)" }}/>
+        <strong style={{ fontSize: 17 }}>{correct ? "Correct!" : "Incorrect!"}</strong>
+        {!correct && <div>The correct answer is: {answer}</div>}
+      </div>
+    </div>
+  )
+}
+
 function QuizSection({ questions = QUIZ_QUESTIONS, topic }: { questions?: readonly Question[]; topic?: string }) {
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, string>>({});
   const [activeQuestionIndex, setActiveQuestionIndex] = useState(0);
@@ -582,9 +628,7 @@ function QuizSection({ questions = QUIZ_QUESTIONS, topic }: { questions?: readon
 
             {selectedAnswer && (
               <div style={{ marginTop: 14, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
-                <div style={{ fontSize: 14, fontWeight: 600, color: isCorrect ? "#6de5a8" : "#f7b3b3" }}>
-                  {isCorrect ? "Correct!" : `Incorrect. The correct answer is: ${activeQuiz.correct}`}
-                </div>
+                <QuizRabbit key={activeQuestionIndex} correct={isCorrect} answer={activeQuiz.correct} />
                 <button
                   type="button"
                   onClick={() => setActiveQuestionIndex((current) => current + 1)}
