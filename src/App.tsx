@@ -1,6 +1,7 @@
 import EuropeanSources from "./components/EuropeanSources";
 import ChinaSources from "./components/ChinaSources";
 import RussiaSources from "./components/RussiaSources";
+import CanadaSources from "./components/CanadaSources";
 import { useState, useEffect, useRef } from "react";
 import ConflictSection from "./components/ConflictSection";
 import TradeSection from "./components/TradeSection";
@@ -1026,6 +1027,7 @@ function CountryRelationships() {
           <div style={{ marginTop: 16, color: "#dde4ee", fontSize: 14, lineHeight: 1.7 }}>
             {activeCountry === "China" && <ChinaSources />}
             {activeCountry === "Russia" && <RussiaSources />}
+            {activeCountry === "Canada" && <CanadaSources />}
             {(activeCountry === "Italy" || activeCountry === "Germany" || activeCountry === "France") && <EuropeanSources country={activeCountry} />}
             <div>{activeDescription[0]}</div>
             <div style={{ color: "#7a8899" }}>{activeDescription[1]}</div>
@@ -1056,6 +1058,7 @@ function CountryRelationships() {
           />
           {activeCountry === "China" && <ChinaSources fullscreen />}
           {activeCountry === "Russia" && <RussiaSources fullscreen />}
+          {activeCountry === "Canada" && <CanadaSources fullscreen />}
           {(activeCountry === "Italy" || activeCountry === "Germany" || activeCountry === "France") && <EuropeanSources country={activeCountry} fullscreen />}
           <div
             ref={miniMapRef}
