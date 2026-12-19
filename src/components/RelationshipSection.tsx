@@ -615,7 +615,7 @@ export default function RelationshipSection() {
                   </text>
                   <text
                     x={c.x}
-                    y={c.y + (c.y < H / 2 ? -32 : 34)}
+                    y={c.y + (c.y < H / 2 ? -46 : 40)}
                     textAnchor="middle"
                     style={{
                       fontSize: 10,
@@ -630,7 +630,7 @@ export default function RelationshipSection() {
                   </text>
                   <text
                     x={c.x}
-                    y={c.y + (c.y < H / 2 ? -22 : 44)}
+                    y={c.y + (c.y < H / 2 ? -33 : 53)}
                     textAnchor="middle"
                     style={{
                       fontSize: 8.5,
