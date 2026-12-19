@@ -438,7 +438,7 @@ function About() {
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             {[
               { source: "UCDP v26.1", label: "Battle-Related Deaths", url: "https://ucdp.uu.se/" },
-              { source: "World Bank WGI 2022", label: "Political Stability Estimates", url: "https://www.worldbank.org/en/publication/worldwide-governance-indicators" },
+              { source: "World Bank WGI 2023 (2026 edition)", label: "Political Stability Estimates", url: "https://www.worldbank.org/en/publication/worldwide-governance-indicators" },
               { source: "World Bank NY.GDP.MKTP.KD.ZG", label: "Annual GDP Growth", url: "https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG" },
               { source: "UN Comtrade + IEA", label: "Trade Flow Data", url: "https://comtradeplus.un.org/" },
             ].map((s) => (

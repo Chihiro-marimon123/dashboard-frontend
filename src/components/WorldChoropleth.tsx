@@ -39,15 +39,17 @@ export default function WorldChoropleth({ colorFn, tooltipFn, markers, children,
         <Geographies geography={GEO_URL}>
           {({ geographies }) =>
             geographies.map((geo) => {
-              const id = String(geo.id);
+              const id = geo.id == null
+                ? (geo.properties.name === "Kosovo" ? "XKX" : geo.properties.name)
+                : String(Number(geo.id));
               const isHighlighted = highlightedCountryId !== null && highlightedCountryId !== undefined && id === highlightedCountryId;
               return (
                 <Geography
                   key={geo.rsmKey}
                   geography={geo}
-                  fill={isHighlighted ? "#f6d365" : colorFn(id)}
-                  stroke={isHighlighted ? "#ffffff" : "#0c1420"}
-                  strokeWidth={isHighlighted ? 1.2 : 0.4}
+                  fill={colorFn(id)}
+                  stroke={isHighlighted ? "#f6d365" : "#0c1420"}
+                  strokeWidth={isHighlighted ? 2 : 0.4}
                   onMouseEnter={(evt: React.MouseEvent) => {
                     const info = tooltipFn(id);
                     if (info) setTooltip({ content: info, x: evt.clientX, y: evt.clientY });
