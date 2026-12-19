@@ -1,10 +1,11 @@
+import { cases, tradeIndex } from "./TradeHome";
 import { UKRAINE_PRICES } from "../ukrainePrices";
 import { useId, useState } from "react";
 import { ComposableMap, Geographies, Geography, Marker } from "react-simple-maps";
 import { geoNaturalEarth1 } from "d3-geo";
 import { conflictsByEconomicLoss, conflictTradeData, conflictTradeRoutes, ordinal, type ConflictTradeRoute } from "../data";
 import { COMMODITY_PRICE_ROWS, PRICE_YEAR_START } from "../commodityPrices";
-import { GEO_URL, MAP_WIDTH, MAP_HEIGHT } from "./WorldChoropleth";
+import { MAP_WIDTH, MAP_HEIGHT } from "./WorldChoropleth";
 import { UKRAINE_COMMODITY_CHANGES, type UkraineCommodityChange } from "../ukraineCommodityChanges";
 import { SYRIA_OIL_TRADE_CHANGES, type SyriaOilTradeChange } from "../syriaOilTradeChanges";
 import { VENEZUELA_OIL_TRADE_CHANGES, type VenezuelaOilTradeChange } from "../venezuelaOilTradeChanges";
@@ -334,7 +335,7 @@ function getSudanCommodityDirection(entry: SudanCommodityChange) {
 }
 
 export default function TradeSection() {
-  const [selectedConflict, setSelectedConflict] = useState(0);
+  const selectedConflict = tradeIndex;
   const [hoveredCommodityCountry, setHoveredCommodityCountry] = useState<UkraineCommodityChange | null>(null);
   const [hoveredSyriaOilCountry, setHoveredSyriaOilCountry] = useState<SyriaOilTradeChange | null>(null);
   const [hoveredVenezuelaOilCountry, setHoveredVenezuelaOilCountry] = useState<VenezuelaOilTradeChange | null>(null);
@@ -386,30 +387,12 @@ export default function TradeSection() {
     <section id="trade" style={{ background: "#000000", padding: "80px 0", border: "1px solid #000000", boxShadow: "rgba(0,0,0,0.25) 0px 4px 4px 0px" }}>
       <div style={{ maxWidth: 1080, margin: "0 auto", padding: "0 24px" }}>
         <div style={{ marginBottom: 8, fontFamily: "JetBrains Mono, monospace", fontSize: 11, color: "#dfa92a", letterSpacing: 2 }}>
-          SECTION 02
+          <a href="/trade/" style={{ color: "#dfa92a" }}>← Trade Impact · All conflicts</a>
         </div>
-        <h2 style={{ fontFamily: "Fraunces, serif", fontSize: 42, fontWeight: 700, color: "#dde4ee", lineHeight: 1.15, marginBottom: 12 }}>
-          How does conflict affect
-          <br />
-          <span style={{ color: "#dfa92a" }}>global trade?</span>
-        </h2>
-        <div style={{ fontSize: 13, color: "#7a8899", letterSpacing: 1, textTransform: "uppercase", marginBottom: 32 }}>
-          Highlights: Top 10 Conflicts by Economic Loss
-        </div>
-
+        <h1 style={{ fontFamily: "Fraunces, serif", fontSize: 38, color: "#dde4ee", marginBottom: 24 }}>{conflict.name}</h1>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 36 }}>
-          {conflictsByEconomicLoss.map((item, index) => (
-            <button
-              key={item.rank}
-              type="button"
-              onClick={() => {
-                setSelectedConflict(index);
-                setHoveredCommodityCountry(null);
-                setHoveredSyriaOilCountry(null);
-                setHoveredVenezuelaOilCountry(null);
-                setHoveredSudanCommodityCountry(null);
-              }}
-              aria-pressed={index === selectedConflict}
+          {cases.map((item, index) => (
+            <a key={item.rank} href={item.href} aria-current={index === selectedConflict ? "page" : undefined}
               style={{
                 padding: "8px 16px",
                 borderRadius: 6,
@@ -424,7 +407,7 @@ export default function TradeSection() {
             >
               <span style={{ opacity: 0.6 }}>{ordinal(item.rank)} · </span>
               {item.country}
-            </button>
+            </a>
           ))}
         </div>
 
@@ -445,7 +428,7 @@ export default function TradeSection() {
             height={MAP_HEIGHT}
             style={{ width: "100%", height: "auto", display: "block", background: "#070b10" }}
           >
-            <Geographies geography={GEO_URL}>
+            <Geographies geography="/world-110m.json">
               {({ geographies }) => geographies.map((geo) => {
                 const countryId = String(Number(geo.id));
                 const isSelected = countryId === selectedCountryId;

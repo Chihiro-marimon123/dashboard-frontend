@@ -1,3 +1,4 @@
+import TradeHome, { tradeIndex } from "./components/TradeHome";
 import { reviews, type Question } from "./reviews";
 import { pages } from "./pages";
 import "./directory.css";
@@ -16,7 +17,7 @@ import StabilitySection from "./components/StabilitySection";
 import RelationshipSection from "./components/RelationshipSection";
 import RelationshipSpectrum from "./components/RelationshipSpectrum";
 
-const currentPage = pages.find(page => location.pathname === "/" + page.slug + "/" || location.pathname === "/" + page.slug);
+const currentPage = tradeIndex >= 0 ? pages.find(page => page.slug === "trade") : pages.find(page => location.pathname === "/" + page.slug + "/" || location.pathname === "/" + page.slug);
 const NAV_LINKS = pages.map(page => ({ href: "/" + page.slug + "/", label: page.label }));
 
 // Keep bookmarks from the original scrolling site working.
@@ -158,7 +159,7 @@ function Navbar({ unlocked }: { unlocked: boolean }) {
             <a
               key={l.href}
               href={l.href}
-              aria-current={l.href === location.pathname ? "page" : undefined}
+              aria-current={l.href === "/" + currentPage?.slug + "/" ? "page" : undefined}
               style={{
                 padding: "6px 9px",
                 fontSize: 13,
@@ -765,7 +766,7 @@ const screens = {
   about: About,
   topics: Index,
   conflicts: ConflictSection,
-  trade: TradeSection,
+  trade: tradeIndex >= 0 ? TradeSection : TradeHome,
   stability: StabilitySection,
   relationships: RelationshipSection,
   "country-relationships": CountryRelationships,
@@ -817,7 +818,7 @@ export default function App() {
       <main>
         {!currentPage && <Home unlocked={unlocked} />}
         {Screen && <Screen />}
-        {slug && slug !== "about" && slug !== "quiz" &&
+        {tradeIndex < 0 && slug && slug !== "about" && slug !== "quiz" &&
           <QuizSection questions={reviews[slug]} topic={currentPage?.label} />}
         {slug === "quiz" && (unlocked ? <QuizSection /> : (
           <section style={{ padding: "120px 24px", maxWidth: 760, margin: "auto", color: "#dde4ee" }}>

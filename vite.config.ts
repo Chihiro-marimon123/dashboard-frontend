@@ -1,3 +1,5 @@
+import photos from "./src/tradePhotos.json"
+import { conflictsByEconomicLoss } from "./src/data"
 import { pages } from "./src/pages"
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs"
 import { defineConfig, type HtmlTagDescriptor, type Plugin } from "vite"
@@ -28,7 +30,12 @@ export default defineConfig(({ mode }) => {
         writeBundle({ dir }) {
           if (!dir) return
           const home = readFileSync(path.join(dir, "index.html"), "utf8")
-          for (const page of pages) {
+          const tradePages = conflictsByEconomicLoss.map(c => ({
+            slug: "trade/" + photos[c.rank - 1].slug,
+            label: c.name + " | Trade Impact",
+            description: "Compare merchandise trade before and after the onset of the " + c.name + ".",
+          }))
+          for (const page of [...pages, ...tradePages]) {
             const folder = path.join(dir, page.slug)
             mkdirSync(folder, { recursive: true })
             const html = home
