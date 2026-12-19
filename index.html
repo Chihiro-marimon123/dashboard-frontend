@@ -5,10 +5,93 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title><!-- figma:title --></title>
+    <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600;9..144,700&amp;family=Inter:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" />
     <!-- figma:head-end -->
   </head>
   <body>
     <!-- figma:body-start -->
+    <!-- The same pen strokes are used in the opening and the page wordmarks. -->
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+      <defs>
+        <g id="globeneath" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M78 42 C101 12 70 6 39 32 C8 58 2 104 33 99 C55 96 73 70 78 58 Q62 60 49 69"/>
+          <path d="M78 58 C73 78 56 128 34 125 C16 122 70 92 96 71"/>
+          <path d="M96 71 C118 50 142 9 125 14 C110 18 78 100 99 98 Q109 98 126 75"/>
+          <path d="M143 63 C127 55 109 101 130 98 C145 96 154 60 143 63 C137 70 150 83 169 70"/>
+          <path d="M169 70 C195 42 208 8 195 15 C182 20 157 91 169 97 C182 104 204 59 189 62 C179 65 189 91 211 74"/>
+          <path d="M211 74 C219 81 238 60 225 61 C212 62 195 102 219 98 Q232 97 248 72"/>
+          <path d="M248 72 L252 62 L240 97 C246 83 276 44 270 71 C265 90 255 116 291 74"/>
+          <path d="M291 74 C299 81 318 60 305 61 C292 62 275 102 299 98 Q312 97 329 74"/>
+          <path d="M352 68 C349 47 312 77 323 96 C330 105 347 80 355 62 C344 95 346 117 383 70"/>
+          <path d="M383 70 L399 29 C387 56 361 129 412 76"/>
+          <path d="M367 52 Q397 47 418 49"/>
+          <path d="M412 76 C435 50 462 5 444 14 C429 22 413 74 405 98 C415 78 446 44 437 74 C429 101 432 112 474 77"/>
+        </g>
+      </defs>
+    </svg>
+    <div id="opening" aria-hidden="true" style="position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:black;color:#dfa92a">
+      <svg viewBox="0 0 490 140" style="width:min(80vw,660px,240vh);opacity:0"></svg>
+    </div>
+    <script>
+      (() => {
+        const cover = document.getElementById("opening");
+        const svg = cover.firstElementChild;
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          cover.remove();
+          return;
+        }
+        const ink = document.getElementById("globeneath").cloneNode(true);
+        ink.removeAttribute("id");
+        svg.append(ink);
+        let total = 0;
+        const strokes = Array.from(ink.children, path => {
+          const length = path.getTotalLength();
+          const start = total;
+          total += length;
+          path.style.strokeDasharray = length;
+          path.style.visibility = "hidden";
+          return {path, length, start};
+        });
+        svg.style.opacity = 1;
+        const begin = performance.now();
+        let loadedAt, frame;
+        function dismiss() {
+          cancelAnimationFrame(frame);
+          document.removeEventListener("keydown", dismiss);
+          cover.remove();
+        }
+        cover.onclick = dismiss;
+        document.addEventListener("keydown", dismiss);
+        window.addEventListener("load", () => { loadedAt = performance.now(); }, {once:true});
+        // Ease towards the final stroke during loading. Finish at a pace
+        // determined by the actual load duration, even on cached visits.
+        const progress = ms => 1 - Math.exp(-ms / 2450);
+        function draw(now) {
+          const elapsed = now - begin;
+          let fraction = progress(elapsed);
+          if (loadedAt !== undefined || elapsed >= 4400) {
+            const wait = Math.min(4400, (loadedAt ?? now) - begin);
+            const remaining = 1 - progress(wait);
+            const t = Math.min(1, Math.max(0, (elapsed - wait) / (1850 * remaining)));
+            fraction = 1 - remaining * (1 - t) * (1 + 0.24 * t);
+          }
+          for (const {path, length, start} of strokes) {
+            const written = fraction * total - start;
+            if (written <= 0) break;
+            path.style.visibility = "visible";
+            path.style.strokeDashoffset = Math.max(0, length - written);
+          }
+          if (fraction < 1) frame = requestAnimationFrame(draw);
+          else {
+            cover.style.transition = "opacity 360ms 280ms";
+            cover.style.opacity = 0;
+            setTimeout(dismiss, 650);
+          }
+        }
+        frame = requestAnimationFrame(draw);
+        setTimeout(dismiss, 6000);
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
     <!-- figma:body-end -->

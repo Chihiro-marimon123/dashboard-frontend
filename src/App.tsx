@@ -211,19 +211,10 @@ function Navbar() {
       }}
     >
       <div style={{ maxWidth: 1080, margin: "0 auto", display: "flex", alignItems: "center", height: 60, gap: 32 }}>
-        <a href="#hero" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: 10 }}>
-          <div style={{
-            width: 28, height: 28, background: "#dfa92a",
-            borderRadius: 6, display: "flex", alignItems: "center", justifyContent: "center",
-            fontSize: 14, fontWeight: "bold", color: "#070b10",
-            fontFamily: "JetBrains Mono, monospace",
-          }}>W</div>
-          <span style={{ fontFamily: "Fraunces, serif", fontWeight: 600, fontSize: 16, color: "#dde4ee" }}>
-            Our World in Numbers
-          </span>
+        <a href="#hero" style={{ flexShrink: 0, textDecoration: "none", display: "flex", alignItems: "center", gap: 10 }}>
+          <Wordmark width={140} />
         </a>
-        <div style={{ flex: 1 }} />
-        <div style={{ display: "flex", gap: 4 }}>
+        <div style={{ display: "flex", gap: 4, marginLeft: "auto", overflowX: "auto", whiteSpace: "nowrap" }}>
           {NAV_LINKS.map((l) => (
             <a
               key={l.href}
@@ -299,18 +290,8 @@ function Hero() {
           Data Journalism Platform · 2024-2025
         </div>
 
-        <h1 style={{
-          fontFamily: "Fraunces, serif",
-          fontSize: "clamp(48px, 8vw, 96px)",
-          fontWeight: 700,
-          lineHeight: 1.05,
-          color: "#dde4ee",
-          marginBottom: 32,
-          letterSpacing: -1,
-        }}>
-          Our World
-          <br />
-          <span style={{ color: "#dfa92a" }}>in Numbers</span>
+        <h1 style={{ margin: "0 0 32px" }}>
+          <Wordmark width={620} />
         </h1>
 
         <p style={{
@@ -321,7 +302,7 @@ function Hero() {
           marginBottom: 48,
           fontWeight: 300,
         }}>
-          A data-driven examination of global conflict, economic fragility, and geopolitical power. Through maps, rankings, and relationships that reveal what the headlines don't.
+          See the world beneath the headlines. A data-driven examination of global conflict, economic fragility, and geopolitical power. Through maps, rankings, and relationships that reveal what the headlines don't.
         </p>
 
         <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
@@ -429,7 +410,7 @@ function About() {
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 48 }}>
           <div>
             <p style={{ fontSize: 15, color: "#b0b8c8", lineHeight: 1.8, marginBottom: 20 }}>
-              <em>Our World in Numbers</em> synthesizes data from three authoritative international sources: the Uppsala Conflict Data Program (UCDP), the World Bank Governance Indicators (WGI), and World Bank National Accounts, to provide a structured, visual assessment of global conflict and its downstream effects.
+              <em>Globeneath</em> synthesizes data from three authoritative international sources: the Uppsala Conflict Data Program (UCDP), the World Bank Governance Indicators (WGI), and World Bank National Accounts, to provide a structured, visual assessment of global conflict and its downstream effects.
             </p>
             <p style={{ fontSize: 15, color: "#b0b8c8", lineHeight: 1.8 }}>
               This platform does not advocate a political position. All data is drawn directly from peer-reviewed and institutional sources. Rankings reflect documented battle-related deaths and measured GDP contractions, not assessments of legitimacy or moral culpability.
@@ -705,6 +686,16 @@ function QuizSection() {
   );
 }
 
+function Wordmark({ width }: { width: number }) {
+  return (
+    <svg role="img" aria-label="Globeneath" viewBox="0 0 490 140"
+      style={{ display: "block", color: "#dfa92a", width, maxWidth: "100%", height: "auto" }}>
+      <title>Globeneath</title>
+      <use href="#globeneath" />
+    </svg>
+  );
+}
+
 function Footer() {
   return (
     <footer style={{
@@ -714,9 +705,7 @@ function Footer() {
     }}>
       <div style={{ maxWidth: 1080, margin: "0 auto", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 16 }}>
         <div>
-          <div style={{ fontFamily: "Fraunces, serif", fontWeight: 600, fontSize: 18, color: "#dde4ee", marginBottom: 4 }}>
-            Our World in Numbers
-          </div>
+          <Wordmark width={160} />
           <div style={{ fontSize: 12, color: "#4a5568", fontFamily: "JetBrains Mono, monospace" }}>
             Data current as of 2024-2025. Academic use only.
           </div>
