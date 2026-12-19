@@ -388,6 +388,7 @@ function midpoint(
 
 export default function RelationshipSection() {
   const [hovered, setHovered] = useState<Relationship | null>(null)
+  const [summaryOpen, setSummaryOpen] = useState(false)
   const [hoveredCountry, setHoveredCountry] = useState<string | null>(null)
   const [selectedCountry, setSelectedCountry] = useState<string | null>(null)
 
@@ -488,7 +489,7 @@ export default function RelationshipSection() {
             fontFamily: "Inter, sans-serif",
           }}
         >
-          Select a country. Gold rings mark the first pair in the table (#1). Hover or tap a connected country to see the relationship.
+          Select a country. Gold rings mark the top relationship (#1). Hover or tap a connected country to see the relationship.
         </div>
 
         {/* Network diagram */}
@@ -832,22 +833,19 @@ export default function RelationshipSection() {
           ))}
         </div>
 
-        {/* Relationship table */}
-        <div style={{ marginTop: 40 }}>
-          <h3
-            style={{
-              fontFamily: "Fraunces, serif",
-              fontSize: 22,
-              fontWeight: 600,
-              color: "#dde4ee",
-              marginBottom: 20,
-            }}
+        <div style={{ marginTop: 28 }}>
+          <button
+            type="button"
+            aria-expanded={summaryOpen}
+            aria-controls="alliance-summary"
+            onClick={() => setSummaryOpen(open => !open)}
+            style={{ background: "#dfa92a", color: "#070b10", fontSize: 14, fontWeight: 600, padding: "12px 18px", borderRadius: 8, border: 0, cursor: "pointer" }}
           >
-            {selectedCountryName
-              ? `All Bilateral Relationships for ${selectedCountryName}`
-              : "All Bilateral Relationships"}
-          </h3>
+            {summaryOpen ? "Hide alliance summary" : "View alliance summary"}
+          </button>
           <div
+            id="alliance-summary"
+            hidden={!summaryOpen}
             style={{
               marginTop: 20,
               marginBottom: 20,
@@ -867,7 +865,7 @@ export default function RelationshipSection() {
                 textTransform: "uppercase",
               }}
             >
-              Alliance summary
+              Alliance summary{selectedCountryName ? " · " + selectedCountryName : ""}
             </div>
             <div
               style={{
@@ -878,85 +876,6 @@ export default function RelationshipSection() {
             >
               {allianceSummary}
             </div>
-          </div>
-
-          <div style={{ overflowX: "auto" }}>
-            <table
-              style={{
-                width: "100%",
-                borderCollapse: "collapse",
-                fontSize: 13,
-              }}
-            >
-              <thead>
-                <tr style={{ borderBottom: "1px solid #1a2435" }}>
-                  {["Pair", "Type", "Key Dimension"].map((h) => (
-                    <th
-                      key={h}
-                      style={{
-                        padding: "8px 14px",
-                        textAlign: "left",
-                        color: "#7a8899",
-                        fontWeight: 500,
-                        fontFamily: "JetBrains Mono, monospace",
-                        fontSize: 11,
-                        letterSpacing: 1,
-                      }}
-                    >
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {filteredRelationships.map((r) => {
-                  const s = REL_STYLES[r.type]
-                  return (
-                    <tr
-                      key={`${r.from}-${r.to}`}
-                      style={{ borderBottom: "1px solid #0f1824" }}
-                    >
-                      <td style={{ padding: "10px 14px" }}>
-                        <span
-                          style={{
-                            fontFamily: "JetBrains Mono, monospace",
-                            fontWeight: "bold",
-                            fontSize: 13,
-                            color: "#dde4ee",
-                          }}
-                        >
-                          {r.from} ↔ {r.to}
-                        </span>
-                      </td>
-                      <td style={{ padding: "10px 14px" }}>
-                        <span
-                          style={{
-                            fontSize: 11,
-                            background: `${s.color}15`,
-                            color: s.color,
-                            padding: "3px 10px",
-                            borderRadius: 4,
-                            fontFamily: "JetBrains Mono, monospace",
-                            whiteSpace: "nowrap",
-                          }}
-                        >
-                          {r.type}
-                        </span>
-                      </td>
-                      <td
-                        style={{
-                          padding: "10px 14px",
-                          color: "#7a8899",
-                          lineHeight: 1.5,
-                        }}
-                      >
-                        {r.label}
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
           </div>
         </div>
       </div>
