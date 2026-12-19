@@ -24,3 +24,19 @@
 .trade-home .trade-credit{margin-top:30px}
 @media(max-width:600px){.trade-atlas svg{width:155%!important;margin-left:-28%}.atlas-caption{padding:12px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){.trade-pulse{animation:none}}
+
+.trade-panel {margin-top:20px}
+.trade-panel > button {
+  display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;
+  padding:15px 20px;border:1px solid #876825;border-radius:9px;
+  background:#151510;color:#efc360;text-align:left;cursor:pointer;
+  font:600 16px/1.5 Inter,sans-serif;
+}
+.trade-panel > button:hover,.trade-panel > button[aria-expanded=true]{background:#272111;border-color:#dfa92a}
+.trade-panel > button:focus-visible {outline:2px solid #7dd3fc;outline-offset:3px}
+.trade-panel > button span {font:22px/1 monospace}
+@media (prefers-reduced-motion:no-preference) {
+  .price-dot {animation:price-dot-in 250ms ease-out both;animation-play-state:paused}
+  .show-price-dots .price-dot {animation-play-state:running}
+}
+@keyframes price-dot-in {from{opacity:0}to{opacity:1}}

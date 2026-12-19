@@ -1,6 +1,6 @@
 import { tradeIndex } from "./TradeHome";
 import { UKRAINE_PRICES } from "../ukrainePrices";
-import { useId, useState } from "react";
+import { useId, useState, useEffect, useRef, type ReactNode } from "react";
 import { ComposableMap, Geographies, Geography, Marker } from "react-simple-maps";
 import { geoNaturalEarth1 } from "d3-geo";
 import { conflictsByEconomicLoss, conflictTradeData, conflictTradeRoutes, ordinal, type ConflictTradeRoute } from "../data";
@@ -111,7 +111,7 @@ function CommodityPriceChart({ name, unit, summary, source, change, highlightYea
           <line x1={x(highlightIndex)} y1={y(highlightStart)} x2={x(highlightNextIndex)} y2={y(highlightEnd)} stroke="#45d483" strokeWidth={4} strokeLinecap="round" />
         )}
         {prices.map((point, index) => point.value === null ? null : (
-          <circle key={point.year} cx={x(index)} cy={y(point.value)} r={highlightedIndices.includes(index) ? 4.5 : 2.2} fill={highlightedIndices.includes(index) ? "#45d483" : "#f0c75e"} stroke={highlightedIndices.includes(index) ? "#0c1118" : "none"} strokeWidth={1.5}>
+          <circle className="price-dot" style={{ animationDelay: `${index * 60}ms` }} key={point.year} cx={x(index)} cy={y(point.value)} r={highlightedIndices.includes(index) ? 4.5 : 2.2} fill={highlightedIndices.includes(index) ? "#45d483" : "#f0c75e"} stroke={highlightedIndices.includes(index) ? "#0c1118" : "none"} strokeWidth={1.5}>
             <title>{`${point.year}: ${point.value.toFixed(2)} ${unit}`}</title>
           </circle>
         ))}
@@ -179,7 +179,7 @@ function SyriaOilPriceContext({ prices }: {
           <path d={line} fill="none" stroke="#e3b84e" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
           <path d={periodLine} fill="none" stroke="#45d483" strokeWidth={4} strokeLinejoin="round" strokeLinecap="round" />
           {prices.map((point, index) => point.value === null ? null : (
-            <circle key={point.year} cx={x(index)} cy={y(point.value)} r={point.year >= 2011 && point.year <= 2013 ? 4 : 2} fill={point.year >= 2011 && point.year <= 2013 ? "#45d483" : "#f0c75e"}>
+            <circle className="price-dot" style={{ animationDelay: `${index * 60}ms` }} key={point.year} cx={x(index)} cy={y(point.value)} r={point.year >= 2011 && point.year <= 2013 ? 4 : 2} fill={point.year >= 2011 && point.year <= 2013 ? "#45d483" : "#f0c75e"}>
               <title>{`${point.year}: $${point.value.toFixed(2)} per barrel`}</title>
             </circle>
           ))}
@@ -332,6 +332,44 @@ function getSudanCommodityDirection(entry: SudanCommodityChange) {
     getTradeChange(entry.sesameBefore, entry.sesameAfter),
   ].filter((change): change is number => change !== null && Math.abs(change) >= 10);
   return changes.reduce<number | null>((largest, change) => largest === null || Math.abs(change) > Math.abs(largest) ? change : largest, null);
+}
+
+function TradePanel({ label, enabled = true, children }: {
+  label: string;
+  enabled?: boolean;
+  children: ReactNode;
+}) {
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  const panel = useRef<HTMLDivElement>(null);
+
+  // Start each chart when it enters view, including those below the fold.
+  useEffect(() => {
+    if (!open || !panel.current) return;
+    if (!("IntersectionObserver" in window)) {
+      panel.current.classList.add("show-price-dots");
+      return;
+    }
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add("show-price-dots");
+        observer.unobserve(entry.target);
+      }
+    });
+    panel.current.querySelectorAll("svg").forEach(chart => observer.observe(chart));
+    return () => observer.disconnect();
+  }, [open]);
+
+  if (!enabled) return <>{children}</>;
+  return (
+    <div className="trade-panel">
+      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+        {label}<span aria-hidden="true">{open ? "−" : "+"}</span>
+      </button>
+      <div id={id} ref={panel} hidden={!open}>{open && children}</div>
+    </div>
+  );
 }
 
 export default function TradeSection() {
@@ -598,74 +636,78 @@ export default function TradeSection() {
           </div>
         </div>
 
-        <div style={{ marginTop: 20, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 275px), 1fr))", gap: 12 }}>
-          {TRADE_SNAPSHOTS.map((snapshotKey: SnapshotKey) => {
-            const snapshot = trade?.[snapshotKey];
-            const total = snapshot?.exports !== null && snapshot?.imports !== null && snapshot
-              ? snapshot.exports + snapshot.imports
-              : null;
-            const change = total !== null && previousTotal !== null && previousTotal > 0 && snapshotKey !== "before"
-              ? ((total - previousTotal) / previousTotal) * 100
-              : null;
-            return (
-              <div key={snapshotKey} style={{ background: "#111922", border: "1px solid #1a2435", borderRadius: 8, padding: "16px 18px" }}>
-                <div style={{ fontSize: 11, color: "#dfa92a", fontFamily: "JetBrains Mono, monospace", letterSpacing: 1, marginBottom: 12 }}>
-                  {SNAPSHOT_LABELS[snapshotKey]}
+        <TradePanel label="Check trade value trends">
+          <div style={{ marginTop: 20, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 275px), 1fr))", gap: 12 }}>
+            {TRADE_SNAPSHOTS.map((snapshotKey: SnapshotKey) => {
+              const snapshot = trade?.[snapshotKey];
+              const total = snapshot?.exports !== null && snapshot?.imports !== null && snapshot
+                ? snapshot.exports + snapshot.imports
+                : null;
+              const change = total !== null && previousTotal !== null && previousTotal > 0 && snapshotKey !== "before"
+                ? ((total - previousTotal) / previousTotal) * 100
+                : null;
+              return (
+                <div key={snapshotKey} style={{ background: "#111922", border: "1px solid #1a2435", borderRadius: 8, padding: "16px 18px" }}>
+                  <div style={{ fontSize: 11, color: "#dfa92a", fontFamily: "JetBrains Mono, monospace", letterSpacing: 1, marginBottom: 12 }}>
+                    {SNAPSHOT_LABELS[snapshotKey]}
+                  </div>
+                  <div style={{ fontSize: 22, color: "#dde4ee", fontFamily: "JetBrains Mono, monospace", fontWeight: 600, marginBottom: 12 }}>
+                    {snapshotKey === "latest" && total === null ? "No data through 2025" : snapshot?.year ?? "Year unavailable"}
+                  </div>
+                  <div style={{ display: "grid", gap: 7, fontSize: 12, color: "#7a8899" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}><span>Exports</span><span style={{ color: "#b0b8c8" }}>{formatTradeValue(snapshot?.exports ?? null)}</span></div>
+                    <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}><span>Imports</span><span style={{ color: "#b0b8c8" }}>{formatTradeValue(snapshot?.imports ?? null)}</span></div>
+                    <div style={{ display: "flex", justifyContent: "space-between", gap: 8, borderTop: "1px solid #1a2435", paddingTop: 7, marginTop: 2 }}><span>Total trade</span><span style={{ color: "#dde4ee", fontWeight: 600 }}>{formatTradeValue(total)}</span></div>
+                    {change !== null && <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}><span>Change vs. pre-conflict</span><span style={{ color: change < 0 ? "#ef7777" : "#6de5a8" }}>{change > 0 ? "+" : ""}{change.toFixed(1)}%</span></div>}
+                  </div>
                 </div>
-                <div style={{ fontSize: 22, color: "#dde4ee", fontFamily: "JetBrains Mono, monospace", fontWeight: 600, marginBottom: 12 }}>
-                  {snapshotKey === "latest" && total === null ? "No data through 2025" : snapshot?.year ?? "Year unavailable"}
-                </div>
-                <div style={{ display: "grid", gap: 7, fontSize: 12, color: "#7a8899" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}><span>Exports</span><span style={{ color: "#b0b8c8" }}>{formatTradeValue(snapshot?.exports ?? null)}</span></div>
-                  <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}><span>Imports</span><span style={{ color: "#b0b8c8" }}>{formatTradeValue(snapshot?.imports ?? null)}</span></div>
-                  <div style={{ display: "flex", justifyContent: "space-between", gap: 8, borderTop: "1px solid #1a2435", paddingTop: 7, marginTop: 2 }}><span>Total trade</span><span style={{ color: "#dde4ee", fontWeight: 600 }}>{formatTradeValue(total)}</span></div>
-                  {change !== null && <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}><span>Change vs. pre-conflict</span><span style={{ color: change < 0 ? "#ef7777" : "#6de5a8" }}>{change > 0 ? "+" : ""}{change.toFixed(1)}%</span></div>}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        <div style={{ marginTop: 16, fontSize: 12, color: "#7a8899", lineHeight: 1.7 }}>
-          Source: World Bank merchandise exports and imports (current US$), indicators <a href="https://data.worldbank.org/indicator/TX.VAL.MRCH.CD.WT" target="_blank" rel="noreferrer" style={{ color: "#aab6c5" }}>TX.VAL.MRCH.CD.WT</a> and <a href="https://data.worldbank.org/indicator/TM.VAL.MRCH.CD.WT" target="_blank" rel="noreferrer" style={{ color: "#aab6c5" }}>TM.VAL.MRCH.CD.WT</a>. Route overlays show bilateral commodity trade from UN Comtrade annual HS records for the year before conflict onset and the first full year after it began. These are observed trade changes, not proof that the conflict caused them. “Latest available” uses the latest year with both World Bank series; missing values are shown as unavailable.
-        </div>
-
-        <div style={{ marginTop: 48, borderTop: "1px solid #263342", paddingTop: 32 }}>
-          <div style={{ color: "#dfa92a", fontFamily: "JetBrains Mono, monospace", fontSize: 11, letterSpacing: 1, marginBottom: 8 }}>
-            WORLD COMMODITY PRICE MOVEMENTS
+              );
+            })}
           </div>
-          <h3 style={{ margin: "0 0 8px", color: "#dde4ee", fontFamily: "Fraunces, serif", fontSize: 25, fontWeight: 600 }}>
-            {isSyriaConflict ? "International crude oil prices and the Syria conflict" : hasReportBackedConflict ? "Price changes linked in the cited report" : "No report-linked commodity prices identified"}
-          </h3>
-          <p style={{ margin: "0 0 22px", color: "#9aa6b5", fontSize: 13, lineHeight: 1.7 }}>
-            {isSyriaConflict
-              ? "WESP 2014 identifies the Syrian conflict as part of the geopolitical tensions affecting oil markets. It reports significant international oil-price fluctuations in 2013 amid geopolitical issues; concern about supply disruptions in the region can put upward pressure on crude prices."
-              : hasReportBackedConflict
-              ? "These six benchmarks rose sharply as Russia’s invasion of Ukraine disrupted production and trade. The green segment compares 2021 and 2022 annual averages. The percentages reflect the full price change, including the effects of recovering demand and existing supply constraints."
-              : `The cited report specifically links commodity price spikes to the 2022 Russian invasion of Ukraine. It does not identify product-level price changes linked to ${conflict.name}.`}
-          </p>
-          {commodityPriceMatches.length > 0 ? (
-            <>
-              <strong style={{ display: "block", marginBottom: 16, color: "#e3b84e", fontSize: 14, fontWeight: 700 }}>
-                Click a commodity name to see how the conflict affected its price and read the sources.
-              </strong>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 360px), 1fr))", gap: 12 }}>
-              {commodityPriceMatches.map((series) => (
-                <CommodityPriceChart key={series.name} {...series} highlightYear={onsetYear - 1} highlightNextYear={onsetYear} />
-              ))}
+
+          <div style={{ marginTop: 16, fontSize: 12, color: "#7a8899", lineHeight: 1.7 }}>
+            Source: World Bank merchandise exports and imports (current US$), indicators <a href="https://data.worldbank.org/indicator/TX.VAL.MRCH.CD.WT" target="_blank" rel="noreferrer" style={{ color: "#aab6c5" }}>TX.VAL.MRCH.CD.WT</a> and <a href="https://data.worldbank.org/indicator/TM.VAL.MRCH.CD.WT" target="_blank" rel="noreferrer" style={{ color: "#aab6c5" }}>TM.VAL.MRCH.CD.WT</a>. Route overlays show bilateral commodity trade from UN Comtrade annual HS records for the year before conflict onset and the first full year after it began. These are observed trade changes, not proof that the conflict caused them. “Latest available” uses the latest year with both World Bank series; missing values are shown as unavailable.
+          </div>
+        </TradePanel>
+
+        <TradePanel label="View global commodity price charts" enabled={commodityPriceMatches.length > 0 || (isSyriaConflict && crudeOilSince2010.length > 0)}>
+          <div style={{ marginTop: 48, borderTop: "1px solid #263342", paddingTop: 32 }}>
+            <div style={{ color: "#dfa92a", fontFamily: "JetBrains Mono, monospace", fontSize: 11, letterSpacing: 1, marginBottom: 8 }}>
+              WORLD COMMODITY PRICE MOVEMENTS
             </div>
-            </>
-          ) : isSyriaConflict && crudeOilSince2010.length > 0 ? (
-            <SyriaOilPriceContext prices={crudeOilSince2010} />
-          ) : (
-            <p style={{ color: "#7a8899", fontSize: 13 }}>{hasReportBackedConflict ? "No named commodity series with comparable data met the 10% threshold." : "No charts are shown because the cited resource does not support a specific commodity-price link for this conflict."}</p>
-          )}
-          <p style={{ margin: "18px 0 0", color: "#687789", fontSize: 11, lineHeight: 1.7 }}>
-            {hasReportBackedConflict
-              ? "Prices are calendar-year averages of monthly benchmarks in nominal US dollars. The 2026 points cover January–November only (December 2026 release). Regional prices represent individual markets."
-              : "Prices are annual averages in nominal US dollars. The 2026 figure covers January–October (November 2026 release)."} Sources: <a href="https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx" target="_blank" rel="noreferrer" style={{ color: "#9aa6b5" }}>World Bank Pink Sheet</a>; <a href="https://thedocs.worldbank.org/en/doc/b4ff84b2d5dc4d0963a5074102460cc1-0350012022/original/Commodity-Markets.pdf" target="_blank" rel="noreferrer" style={{ color: "#9aa6b5" }}>Commodity Markets: Evolution, Challenges, and Policies (Chapter 4, p. 221)</a>.
-          </p>
-        </div>
+            <h3 style={{ margin: "0 0 8px", color: "#dde4ee", fontFamily: "Fraunces, serif", fontSize: 25, fontWeight: 600 }}>
+              {isSyriaConflict ? "International crude oil prices and the Syria conflict" : hasReportBackedConflict ? "Price changes linked in the cited report" : "No report-linked commodity prices identified"}
+            </h3>
+            <p style={{ margin: "0 0 22px", color: "#9aa6b5", fontSize: 13, lineHeight: 1.7 }}>
+              {isSyriaConflict
+                ? "WESP 2014 identifies the Syrian conflict as part of the geopolitical tensions affecting oil markets. It reports significant international oil-price fluctuations in 2013 amid geopolitical issues; concern about supply disruptions in the region can put upward pressure on crude prices."
+                : hasReportBackedConflict
+                ? "These six benchmarks rose sharply as Russia’s invasion of Ukraine disrupted production and trade. The green segment compares 2021 and 2022 annual averages. The percentages reflect the full price change, including the effects of recovering demand and existing supply constraints."
+                : `The cited report specifically links commodity price spikes to the 2022 Russian invasion of Ukraine. It does not identify product-level price changes linked to ${conflict.name}.`}
+            </p>
+            {commodityPriceMatches.length > 0 ? (
+              <>
+                <strong style={{ display: "block", marginBottom: 16, color: "#e3b84e", fontSize: 14, fontWeight: 700 }}>
+                  Click a commodity name to see how the conflict affected its price and read the sources.
+                </strong>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 360px), 1fr))", gap: 12 }}>
+                {commodityPriceMatches.map((series) => (
+                  <CommodityPriceChart key={series.name} {...series} highlightYear={onsetYear - 1} highlightNextYear={onsetYear} />
+                ))}
+              </div>
+              </>
+            ) : isSyriaConflict && crudeOilSince2010.length > 0 ? (
+              <SyriaOilPriceContext prices={crudeOilSince2010} />
+            ) : (
+              <p style={{ color: "#7a8899", fontSize: 13 }}>{hasReportBackedConflict ? "No named commodity series with comparable data met the 10% threshold." : "No charts are shown because the cited resource does not support a specific commodity-price link for this conflict."}</p>
+            )}
+            <p style={{ margin: "18px 0 0", color: "#687789", fontSize: 11, lineHeight: 1.7 }}>
+              {hasReportBackedConflict
+                ? "Prices are calendar-year averages of monthly benchmarks in nominal US dollars. The 2026 points cover January–November only (December 2026 release). Regional prices represent individual markets."
+                : "Prices are annual averages in nominal US dollars. The 2026 figure covers January–October (November 2026 release)."} Sources: <a href="https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx" target="_blank" rel="noreferrer" style={{ color: "#9aa6b5" }}>World Bank Pink Sheet</a>; <a href="https://thedocs.worldbank.org/en/doc/b4ff84b2d5dc4d0963a5074102460cc1-0350012022/original/Commodity-Markets.pdf" target="_blank" rel="noreferrer" style={{ color: "#9aa6b5" }}>Commodity Markets: Evolution, Challenges, and Policies (Chapter 4, p. 221)</a>.
+            </p>
+          </div>
+        </TradePanel>
       </div>
     </section>
   );
