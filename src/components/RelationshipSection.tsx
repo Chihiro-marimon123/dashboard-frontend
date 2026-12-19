@@ -114,6 +114,72 @@ const countries: Country[] = [
   },
 ]
 
+const explanations: Record<string, string> = {
+  "Special Relationship": "This phrase describes close British and American cooperation. It includes intelligence sharing, nuclear cooperation and joint military planning.",
+  "NATO": "The North Atlantic Treaty Organization is a collective defence alliance. Under Article 5, each ally must assist an attacked member, choosing the action it considers necessary.",
+  "Five Eyes": "Australia, Canada, New Zealand, the United Kingdom and the United States share intelligence through Five Eyes. It grew out of British and American signals intelligence cooperation during World War II.",
+  "USMCA": "The United States–Mexico–Canada Agreement replaced NAFTA in 2020. It sets regional trade rules, including which products qualify for tariff preferences.",
+  "NORAD": "The North American Aerospace Defense Command is a joint Canadian and US command. It monitors airborne threats and coordinates the defence of North American airspace.",
+  "Historical ally": "France formally allied with the United States in 1778 during the American Revolution. French troops and ships helped secure the American victory at Yorktown in 1781.",
+  "Major trade partner": "Germany and the United States trade cars, machinery and pharmaceuticals. German carmakers also operate American factories, so tariffs can affect supply chains on both sides.",
+  "US-Japan Security Treaty": "The 1960 treaty commits Japan and the United States to act against an armed attack in territories under Japanese administration. It also provides for US forces to use facilities in Japan.",
+  "Quad": "Australia, India, Japan and the United States meet through the Quadrilateral Security Dialogue. They cooperate on maritime security and disaster relief without a mutual defence obligation.",
+  "iCET": "The US–India Initiative on Critical and Emerging Technology launched in 2023. It brought researchers, businesses and governments together on semiconductors, space and other technologies.",
+  "Growing ties": "India and the United States have expanded joint exercises and defence technology projects. India also maintains defence ties with Russia.",
+  "Strategic competition": "The United States and China compete over advanced technology and influence in the Indo-Pacific. US restrictions on advanced chip exports and tensions over Taiwan have sharpened that competition.",
+  "Sanctions": "After Russia annexed Crimea in 2014, several governments imposed financial and trade restrictions. They expanded those measures after Russia launched its full-scale invasion of Ukraine in 2022.",
+  "US support for Ukraine": "The United States has supplied Ukraine with weapons and financial assistance. This support for Ukraine’s defence has deepened tensions between Washington and Moscow.",
+  "Lancaster House": "The UK and France signed two defence treaties at Lancaster House in 2010. They agreed to build a joint expeditionary force and share facilities for nuclear stockpile research.",
+  "Commonwealth": "The Commonwealth of Nations is a voluntary association that includes Canada and the United Kingdom. Members cooperate on education and development while retaining independent foreign policies.",
+  "Élysée Treaty": "France and West Germany signed the Élysée Treaty in 1963 to support reconciliation after World War II. It established regular consultations on foreign policy, defence and education.",
+  "EU core": "France and Germany were founding members of the European Economic Community, a predecessor of the European Union. Their joint proposals often shape EU policy.",
+  "Nord Stream": "The Nord Stream pipelines were built to carry Russian gas directly to Germany under the Baltic Sea. Germany halted certification of Nord Stream 2 in February 2022, and explosions damaged both systems that September.",
+  "Ukraine support": "France has supplied Ukraine with military equipment and training since Russia’s full-scale invasion. French assistance includes artillery and air defence systems.",
+  "EU sanctions on Russia vs. earlier gas trade": "Italy previously bought substantial quantities of Russian natural gas. Following Russia’s full-scale invasion of Ukraine, Italy diversified its gas supplies and implemented European Union sanctions against Russia.",
+  "Senkaku/Diaoyu dispute": "Japan administers islands in the East China Sea called Senkaku in Japan and Diaoyu in China. China and Taiwan also claim them, and patrols near the islands have repeatedly caused friction.",
+  "Kuril dispute": "Soviet forces took control of four island groups north of Japan at the end of World War II. Russia administers them and Japan claims them as its Northern Territories, a dispute that has obstructed a peace treaty.",
+  "No-Limits Partnership": "In February 2022, China and Russia described their friendship as having “no limits.” They cooperate on energy and diplomacy, but the declaration did not create a mutual defence obligation.",
+  "Arms": "India has bought Soviet and Russian military equipment for decades. Its armed forces still rely on Russian spare parts for many aircraft and other systems.",
+  "Discounted oil": "After Russia invaded Ukraine in 2022, European buyers sharply reduced purchases of Russian crude. Indian refiners increased purchases as Russian suppliers offered discounts to attract new buyers.",
+  "LAC border clashes": "The Line of Actual Control separates Indian and Chinese forces along their disputed frontier. The two sides disagree on its exact course, and a deadly clash in the Galwan Valley in 2020 deepened mistrust.",
+  "Free & Open Indo-Pacific": "Japan and India support freedom of navigation and respect for international law across the Indian and Pacific Oceans. They pursue these goals through naval exercises and infrastructure projects.",
+  "Strategic partner": "France and India launched a strategic partnership in 1998. Their cooperation includes defence, civil nuclear energy and space research.",
+  "Rafale": "The Rafale is a French multirole fighter aircraft built by Dassault Aviation. India signed an agreement in 2016 to buy 36 aircraft for its air force from France.",
+  "Defence cooperation": "Canada and France work together through NATO and share interests in North Atlantic security. Their cooperation includes joint exercises and support for Ukraine.",
+  "EV and canola tariffs": "Canada imposed tariffs on Chinese electric vehicles in 2024 over concerns about subsidies. China later imposed tariffs on Canadian agricultural goods including canola oil and meal.",
+  "Canadian support for Ukraine": "Canada has provided military equipment and training to Ukraine. It also expanded sanctions against Russia after the full-scale invasion in 2022.",
+  "India–UK trade": "India and the UK negotiated a trade agreement to reduce barriers to goods and services. Tariffs on British cars and Indian textiles were among the issues at stake.",
+  "Trade and security": "The UK seeks access to Chinese markets while scrutinising risks to sensitive infrastructure. Restrictions on Huawei equipment in British 5G networks illustrate the security concerns.",
+  "British support for Ukraine": "The United Kingdom has supplied Ukraine with weapons and trained Ukrainian personnel. Britain also imposed restrictions on Russian banks and energy exports following the invasion.",
+  "Quirinal Treaty": "France and Italy signed the Quirinal Treaty in Rome in 2021. It established regular consultations on defence, European policy and cross-border transport.",
+  "Electric vehicles and cognac": "France supported EU duties on Chinese electric vehicles over concerns about subsidies. China’s anti-dumping measures on European brandy exposed French cognac producers to higher costs.",
+  "Industrial cooperation": "German and Italian manufacturers supply each other with machinery and vehicle components. Both governments also coordinate on European industrial and defence policy.",
+  "Industrial competition": "German manufacturers sell cars and machinery in China while facing growing competition from Chinese firms. Demand for Chinese rare earths also makes German industry sensitive to export controls.",
+  "Belt and Road Initiative": "China’s Belt and Road Initiative finances transport and infrastructure projects across many countries. Italy joined in 2019 and announced its withdrawal in 2023 while continuing bilateral trade."
+}
+
+function RelationshipCard({ relation }: { relation: Relationship }) {
+  const [term, setTerm] = useState<string | null>(null)
+  const { from, to, type, label } = relation
+  return (
+    <article style={{ background: "#101b29", border: "1px solid #415b72", borderRadius: "4px 16px 16px", padding: 16, color: "#eef3fa", fontSize: 14, lineHeight: 1.6 }}>
+      <strong>{getCountry(from).name} ↔ {getCountry(to).name}</strong>
+      <div>Relation · <b style={{ color: REL_STYLES[type].color }}>{type}</b></div>
+      <div>Key Dimension · {label.split(" + ").map((item, i) => (
+        <span key={item}>
+          {i > 0 && " + "}
+          <button type="button" aria-expanded={term === item}
+            onClick={() => setTerm(term === item ? null : item)}
+            style={{ background: "none", border: 0, padding: "4px 0", color: term === item ? "#ffce59" : "#87d4ff", textDecoration: "underline", textUnderlineOffset: 4, cursor: "pointer", font: "inherit", textAlign: "left" }}>
+            {item}
+          </button>
+        </span>
+      ))}</div>
+      {term && <p role="status" style={{ margin: "10px 0 0", borderLeft: "2px solid #ffce59", paddingLeft: 12 }}>{explanations[term]}</p>}
+    </article>
+  )
+}
+
 const relationships: Relationship[] = [
   {
     from: "USA",
@@ -183,7 +249,7 @@ const relationships: Relationship[] = [
     from: "USA",
     to: "RUS",
     type: "hostile",
-    label: "Sanctions + Ukraine war proxy",
+    label: "Sanctions + US support for Ukraine",
     detail:
       "$75B+ in Ukraine aid; SWIFT expulsion; G7 price cap on Russian oil; ICC indictment",
   },
@@ -299,6 +365,17 @@ const relationships: Relationship[] = [
     detail:
       "36 Rafale jets; ONSP (one-stop defence partner); growing trade; non-NATO pillar",
   },
+  { from: "CAN", to: "FRA", type: "alliance", label: "Defence cooperation", detail: explanations["Defence cooperation"] },
+  { from: "CAN", to: "CHN", type: "partnership", label: "EV and canola tariffs", detail: explanations["EV and canola tariffs"] },
+  { from: "CAN", to: "RUS", type: "hostile", label: "Canadian support for Ukraine", detail: explanations["Canadian support for Ukraine"] },
+  { from: "UK", to: "IND", type: "partnership", label: "India–UK trade", detail: explanations["India–UK trade"] },
+  { from: "UK", to: "CHN", type: "partnership", label: "Trade and security", detail: explanations["Trade and security"] },
+  { from: "UK", to: "RUS", type: "hostile", label: "British support for Ukraine", detail: explanations["British support for Ukraine"] },
+  { from: "FRA", to: "ITA", type: "partnership", label: "Quirinal Treaty", detail: explanations["Quirinal Treaty"] },
+  { from: "FRA", to: "CHN", type: "partnership", label: "Electric vehicles and cognac", detail: explanations["Electric vehicles and cognac"] },
+  { from: "DEU", to: "ITA", type: "partnership", label: "Industrial cooperation", detail: explanations["Industrial cooperation"] },
+  { from: "DEU", to: "CHN", type: "partnership", label: "Industrial competition", detail: explanations["Industrial competition"] },
+  { from: "ITA", to: "CHN", type: "partnership", label: "Belt and Road Initiative", detail: explanations["Belt and Road Initiative"] },
 ]
 
 const REL_STYLES: Record<string, {
@@ -392,10 +469,22 @@ export default function RelationshipSection() {
   const [hoveredCountry, setHoveredCountry] = useState<string | null>(null)
   const [selectedCountry, setSelectedCountry] = useState<string | null>(null)
 
-  const [touchPartner, setTouchPartner] = useState<string | null>(null)
-  const toggleCountry = (id: string) => {
-    setTouchPartner(null)
-    setSelectedCountry(current => current === id ? null : id)
+  const [pinned, setPinned] = useState<string | null>(null)
+  const [showAll, setShowAll] = useState(false)
+  function select(id: string | null, all = false) {
+    setHovered(null)
+    setHoveredCountry(null)
+    setPinned(null)
+    setSelectedCountry(id)
+    setShowAll(all)
+  }
+  function choose(id: string) {
+    if (selectedCountry === id || pinned === id) select(id, true)
+    else if (!selectedCountry || pinned) select(id)
+    else {
+      setShowAll(false)
+      setPinned(id)
+    }
   }
 
   const filteredRelationships = selectedCountry
@@ -408,14 +497,14 @@ export default function RelationshipSection() {
     ? getCountry(selectedCountry).name
     : null
 
-  const selectedTopRelationship = selectedCountry
+  const selectedTopRelationship = !pinned && selectedCountry
     ? filteredRelationships[0] ?? null
     : null
 
   const topPartner = selectedTopRelationship?.from === selectedCountry
     ? selectedTopRelationship?.to
     : selectedTopRelationship?.from
-  const partnerId = touchPartner ?? hoveredCountry
+  const partnerId = pinned ?? hoveredCountry
   const partner = partnerId && selectedCountry && partnerId !== selectedCountry
     ? getCountry(partnerId) : null
   const pair = partner && filteredRelationships.find(
@@ -482,14 +571,14 @@ export default function RelationshipSection() {
           style={{
             marginBottom: 22,
             color: "#e85d5d",
-            fontSize: 22,
+            fontSize: 16,
             fontWeight: 600,
             lineHeight: 1.5,
             letterSpacing: 0.2,
             fontFamily: "Inter, sans-serif",
           }}
         >
-          Select a country. Gold rings mark the top relationship (#1). Hover or tap a connected country to see the relationship.
+          Double-click or double-tap a country to see all its links. Select two countries to compare them, then choose an underlined term for context. Gold rings mark the top relationship (#1).
         </div>
 
         {/* Network diagram */}
@@ -524,7 +613,7 @@ export default function RelationshipSection() {
               ))}
             </defs>
 
-            <rect onClick={() => { setTouchPartner(null); setHoveredCountry(null) }} width={W} height={H} fill="url(#bgGrad)" />
+            <rect onClick={() => { select(null) }} width={W} height={H} fill="url(#bgGrad)" />
 
             {/* Faint world map baseline to align nodes with real geography */}
             <g opacity={0.18} fill="#233548" stroke="#3a506c" strokeWidth={1}>
@@ -556,7 +645,7 @@ export default function RelationshipSection() {
                 !selectedCountry ||
                 rel.from === selectedCountry ||
                 rel.to === selectedCountry
-              const isActive =
+              const isActive = pinned ? rel === pair :
                 isSelectedRelation &&
                 (!hoveredCountry ||
                   rel.from === hoveredCountry ||
@@ -590,7 +679,7 @@ export default function RelationshipSection() {
             {/* Country nodes */}
             {countries.map((c) => {
               const isSelected = selectedCountry === c.id
-              const isActive =
+              const isActive = pinned ? isSelected || pinned === c.id :
                 !selectedCountry ||
                 isSelected ||
                 relationships.some(
@@ -601,12 +690,12 @@ export default function RelationshipSection() {
               return (
                 <g
                   key={c.id}
-                  style={{ cursor: "pointer" }}
+                  style={{ cursor: "pointer", touchAction: "manipulation", userSelect: "none" }}
                   role="button"
                   tabIndex={0}
                   aria-label={c.name}
-                  aria-pressed={isSelected}
-                  aria-describedby={pair && partner?.id === c.id ? "relation-tip" : undefined}
+                  aria-pressed={isSelected || pinned === c.id}
+                  aria-describedby={!pinned && pair && partner?.id === c.id ? "relation-tip" : undefined}
                   onMouseEnter={() => { setHovered(null); setHoveredCountry(c.id) }}
                   onMouseLeave={() => setHoveredCountry(null)}
                   onFocus={() => setHoveredCountry(c.id)}
@@ -614,21 +703,15 @@ export default function RelationshipSection() {
                   onKeyDown={event => {
                     if (event.key === "Enter" || event.key === " ") {
                       event.preventDefault()
-                      toggleCountry(c.id)
+                      choose(c.id)
                     }
                     if (event.key === "Escape") {
-                      setTouchPartner(null)
+                      select(null)
                       setHoveredCountry(null)
                     }
                   }}
-                  onClick={event => {
-                    const touch = (event.nativeEvent as PointerEvent).pointerType === "touch"
-                    if (touch && selectedCountry && !isSelected && isActive && touchPartner !== c.id) {
-                      setTouchPartner(c.id)
-                    } else {
-                      toggleCountry(c.id)
-                    }
-                  }}
+                  onClick={() => choose(c.id)}
+                  onDoubleClick={() => select(c.id, true)}
                 >
                   {selectedTopRelationship && (isSelected || c.id === topPartner) && (
                     <circle data-top-country={c.id} cx={c.x} cy={c.y} r={28} fill="#ffce591a" stroke="#ffce59" strokeWidth={3} />
@@ -638,8 +721,8 @@ export default function RelationshipSection() {
                     cy={c.y}
                     r={24}
                     fill={isSelected ? `${c.color}20` : "#111922"}
-                    stroke={c.color}
-                    strokeWidth={isSelected || hoveredCountry === c.id ? 3 : 1.5}
+                    stroke={pinned && isActive ? "#87d4ff" : c.color}
+                    strokeWidth={pinned && isActive ? 4 : isSelected || hoveredCountry === c.id ? 3 : 1.5}
                     strokeOpacity={isActive ? 1 : 0.25}
                     style={{ transition: "all 0.2s" }}
                   />
@@ -692,7 +775,7 @@ export default function RelationshipSection() {
           </svg>
 
           {/* Tooltip overlay */}
-          {pair && partner && (
+          {!pinned && pair && partner && (
             <div id="relation-tip" role="tooltip" style={{
               position: "absolute", pointerEvents: "none", zIndex: 2,
               left: `clamp(8px, calc(${partner.x / W * 100}% - 128px), 100% - 264px)`,
@@ -714,7 +797,7 @@ export default function RelationshipSection() {
               <div><span style={{ color: "#aec0d5" }}>Key Dimension · </span>{pair.label}</div>
             </div>
           )}
-          {hovered && !pair && !hoveredCountry && (
+          {!pinned && hovered && !pair && !hoveredCountry && (
             <div
               style={{
                 position: "absolute",
@@ -778,6 +861,22 @@ export default function RelationshipSection() {
             </div>
           )}
         </div>
+
+        {selectedCountry && (
+          <div style={{ marginTop: 14 }}>
+            <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center", marginBottom: 10, color: "#dde4ee" }}>
+              <strong>{selectedCountryName}{pinned ? " ↔ " + getCountry(pinned).name : showAll ? " · All relationships (" + filteredRelationships.length + ")" : " · Choose a second country"}</strong>
+              {!showAll && <button type="button" onClick={() => select(selectedCountry, true)} style={{ color: "#87d4ff", background: "transparent", border: 0, cursor: "pointer" }}>Show all links</button>}
+              <button type="button" onClick={() => select(null)} style={{ color: "#ffce59", background: "transparent", border: "1px solid #685632", padding: "6px 12px", borderRadius: 8, cursor: "pointer" }}>Reset selection</button>
+            </div>
+            {pinned && !pair && <p role="status" style={{ color: "#c5d6e8" }}>No relationship is listed for this pair in the available data.</p>}
+            <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))" }}>
+              {(showAll ? filteredRelationships : pinned && pair ? [pair] : []).map(r => (
+                <RelationshipCard key={r.from + r.to} relation={r} />
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Legend */}
         <div
