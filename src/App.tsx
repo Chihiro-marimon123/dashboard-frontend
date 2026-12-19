@@ -1,4 +1,5 @@
 import ChinaSources from "./components/ChinaSources";
+import RussiaSources from "./components/RussiaSources";
 import { useState, useEffect, useRef } from "react";
 import ConflictSection from "./components/ConflictSection";
 import TradeSection from "./components/TradeSection";
@@ -1023,6 +1024,7 @@ function CountryRelationships() {
 
           <div style={{ marginTop: 16, color: "#dde4ee", fontSize: 14, lineHeight: 1.7 }}>
             {activeCountry === "China" && <ChinaSources />}
+            {activeCountry === "Russia" && <RussiaSources />}
             <div>{activeDescription[0]}</div>
             <div style={{ color: "#7a8899" }}>{activeDescription[1]}</div>
           </div>
@@ -1051,6 +1053,7 @@ function CountryRelationships() {
             style={{ display: "block", maxWidth: "96vw", maxHeight: "94vh", width: "auto", height: "auto", objectFit: "contain", borderRadius: 6, boxShadow: "0 20px 70px rgba(0,0,0,0.7)" }}
           />
           {activeCountry === "China" && <ChinaSources fullscreen />}
+          {activeCountry === "Russia" && <RussiaSources fullscreen />}
           <div
             ref={miniMapRef}
             onClick={(event) => event.stopPropagation()}
