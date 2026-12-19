@@ -1,3 +1,5 @@
+import { pages } from "./src/pages"
+import { readFileSync, mkdirSync, writeFileSync } from "node:fs"
 import { defineConfig, type HtmlTagDescriptor, type Plugin } from "vite"
 import react from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
@@ -21,6 +23,23 @@ export default defineConfig(({ mode }) => {
     optimizeDeps:{ include: ["prop-types", "react-simple-maps"], 
     },
     plugins: [
+      {
+        name: "globeneath-pages",
+        writeBundle({ dir }) {
+          if (!dir) return
+          const home = readFileSync(path.join(dir, "index.html"), "utf8")
+          for (const page of pages) {
+            const folder = path.join(dir, page.slug)
+            mkdirSync(folder, { recursive: true })
+            const html = home
+              .replace("<head>", '<head>\n    <meta name="robots" content="noindex, follow">')
+              .replace("Globeneath</title>", page.label + " | Globeneath</title>")
+              .replace('property="og:title" content="Globeneath"', 'property="og:title" content="' + page.label + ' | Globeneath"')
+              .split(siteConfiguration.description).join(page.description)
+            writeFileSync(path.join(folder, "index.html"), html)
+          }
+        },
+      },
       react(),
       tailwindcss(),
       figmaSiteConfiguration(siteConfiguration),

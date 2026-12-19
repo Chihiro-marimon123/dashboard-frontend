@@ -36,7 +36,7 @@
       (() => {
         const cover = document.getElementById("opening");
         const svg = cover.firstElementChild;
-        if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        if (location.pathname !== "/" || location.hash || matchMedia("(prefers-reduced-motion: reduce)").matches) {
           cover.remove();
           return;
         }

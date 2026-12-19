@@ -1,3 +1,5 @@
+import { pages } from "./pages";
+import "./directory.css";
 import EuropeanSources from "./components/EuropeanSources";
 import ChinaSources from "./components/ChinaSources";
 import RussiaSources from "./components/RussiaSources";
@@ -27,36 +29,35 @@ import canadaRelationshipMap from "../image/image14/canada_relationship_map_2026
 import franceRelationshipMap from "../image/image15/france_relationship_map_2026.png";
 import ukRelationshipMap from "../image/image17/uk_relationship_map_2026.png";
 
-const NAV_LINKS = [
-  { href: "#about", label: "About" },
-  { href: "#index", label: "Index" },
-  { href: "#conflicts", label: "Conflicts" },
-  { href: "#trade", label: "Trade Impact" },
-  { href: "#stability", label: "Stability" },
-  { href: "#relationships", label: "Relationships" },
-];
+const currentPage = pages.find(page => location.pathname === "/" + page.slug + "/" || location.pathname === "/" + page.slug);
+const NAV_LINKS = pages.map(page => ({ href: "/" + page.slug + "/", label: page.label }));
+
+// Keep bookmarks from the original scrolling site working.
+if (location.pathname === "/" && pages.some(page => page.slug === location.hash.slice(1))) {
+  location.replace("/" + location.hash.slice(1) + "/" + location.search);
+}
 
 const SECTIONS = [
   {
-    href: "#conflicts",
+    href: "/conflicts/",
     num: "01",
     title: "Which conflict is the most harmful?",
     desc: "Ranked by battle deaths and economic loss. Sourced from UCDP and World Bank data.",
   },
   {
-    href: "#trade",
+    href: "/trade/",
     num: "02",
     title: "How does conflict affect global trade?",
     desc: "Animated flowline maps showing trade volume changes before and after the Russia-Ukraine war.",
   },
   {
-    href: "#stability",
+    href: "/stability/",
     num: "03",
     title: "Is the country stable?",
     desc: "Three choropleth maps: WGI Political Stability, GDP Growth (2024), and a four-quadrant country classification.",
   },
   {
-    href: "#relationships",
+    href: "/relationships/",
     num: "04",
     title: "How do major countries build relationships?",
     desc: "Interactive geopolitical network for G7 nations, Russia, China, and India.",
@@ -211,16 +212,18 @@ function Navbar() {
       }}
     >
       <div style={{ maxWidth: 1080, margin: "0 auto", display: "flex", alignItems: "center", height: 60, gap: 32 }}>
-        <a href="#hero" style={{ flexShrink: 0, textDecoration: "none", display: "flex", alignItems: "center", gap: 10 }}>
+        <a href="/" aria-label="Globeneath home" style={{ flexShrink: 0, textDecoration: "none", display: "flex", alignItems: "center", gap: 10 }}>
           <Wordmark width={140} />
         </a>
-        <div style={{ display: "flex", gap: 4, marginLeft: "auto", overflowX: "auto", whiteSpace: "nowrap" }}>
+        <button className="section-toggle" aria-controls="section-links" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Close ×" : "Menu ☰"}</button>
+        <div id="section-links" data-open={open} style={{ display: "flex", gap: 4, marginLeft: "auto", overflowX: "auto", whiteSpace: "nowrap" }}>
           {NAV_LINKS.map((l) => (
             <a
               key={l.href}
               href={l.href}
+              aria-current={l.href === location.pathname ? "page" : undefined}
               style={{
-                padding: "6px 14px",
+                padding: "6px 9px",
                 fontSize: 13,
                 color: "#7a8899",
                 textDecoration: "none",
@@ -249,11 +252,11 @@ function Navbar() {
 function Hero() {
   return (
     <section id="hero" style={{
-      minHeight: "100vh",
+      minHeight: "auto",
       display: "flex",
       flexDirection: "column",
       justifyContent: "center",
-      padding: "0 24px",
+      padding: "104px 24px 44px",
       position: "relative",
       overflow: "hidden",
       background: "#070b10",
@@ -287,7 +290,7 @@ function Hero() {
           marginBottom: 24,
           textTransform: "uppercase",
         }}>
-          Data Journalism Platform · 2024-2025
+          Data Journalism Platform
         </div>
 
         <h1 style={{ margin: "0 0 32px" }}>
@@ -307,7 +310,7 @@ function Hero() {
 
         <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
           <a
-            href="#index"
+            href="#explore"
             style={{
               padding: "14px 32px",
               background: "#dfa92a",
@@ -325,7 +328,7 @@ function Hero() {
             Explore the data →
           </a>
           <a
-            href="#about"
+            href="/about/"
             style={{
               padding: "14px 32px",
               border: "1px solid #1a2435",
@@ -349,52 +352,26 @@ function Hero() {
           </a>
         </div>
 
-        {/* Stats bar */}
-        <div style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(4, 1fr)",
-          gap: 1,
-          marginTop: 80,
-          border: "1px solid #1a2435",
-          borderRadius: 10,
-          overflow: "hidden",
-          maxWidth: 760,
-        }}>
-          {[
-            { value: "1M+", label: "Deaths tracked", color: "#e04040" },
-            { value: "$2.2T", label: "Economic losses", color: "#e07b42" },
-            { value: "100+", label: "Countries mapped", color: "#4488ff" },
-            { value: "23", label: "Active conflicts", color: "#dfa92a" },
-          ].map((s) => (
-            <div key={s.label} style={{ background: "#0c1118", padding: "20px 24px", textAlign: "center" }}>
-              <div style={{ fontFamily: "Fraunces, serif", fontSize: 30, fontWeight: 700, color: s.color }}>
-                {s.value}
-              </div>
-              <div style={{ fontSize: 12, color: "#7a8899", marginTop: 4, fontFamily: "JetBrains Mono, monospace" }}>
-                {s.label}
-              </div>
-            </div>
-          ))}
         </div>
-      </div>
-
-      {/* Scroll cue */}
-      <div style={{
-        position: "absolute",
-        bottom: 40,
-        left: "50%",
-        transform: "translateX(-50%)",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        gap: 8,
-        opacity: 0.4,
-      }}>
-        <div style={{ fontSize: 11, color: "#7a8899", fontFamily: "JetBrains Mono, monospace", letterSpacing: 2 }}>SCROLL</div>
-        <div style={{ width: 1, height: 40, background: "linear-gradient(to bottom, #7a8899, transparent)" }} />
-      </div>
     </section>
   );
+}
+
+function Home() {
+  return <>
+    <Hero />
+    <div id="explore" className="directory" style={{ scrollMarginTop: 60 }}>
+      <div className="directory-grid">
+        {pages.map(page => (
+          <a key={page.slug} href={"/" + page.slug + "/"}>
+            <h2>{page.label}</h2>
+            <p>{page.description}</p>
+            <span>Click here to explore {page.explore} →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </>;
 }
 
 function About() {
@@ -584,7 +561,7 @@ function QuizSection() {
   );
 
   return (
-    <section style={{ background: "#0c1118", padding: "80px 0", borderTop: "1px solid #1a2435" }}>
+    <section id="quiz" style={{ background: "#0c1118", padding: "80px 0", borderTop: "1px solid #1a2435" }}>
       <div style={{ maxWidth: 980, margin: "0 auto", padding: "0 24px" }}>
         <div style={{ marginBottom: 8, fontFamily: "JetBrains Mono, monospace", fontSize: 11, color: "#dfa92a", letterSpacing: 2 }}>
           QUICK QUIZ
@@ -1116,19 +1093,24 @@ function CountryRelationships() {
   );
 }
 
+const screens = {
+  about: About,
+  index: Index,
+  conflicts: ConflictSection,
+  trade: TradeSection,
+  stability: StabilitySection,
+  relationships: RelationshipSection,
+  "country-relationships": CountryRelationships,
+  quiz: QuizSection,
+};
+
 export default function App() {
+  const Screen = currentPage ? screens[currentPage.slug] : Home;
   return (
     <div style={{ minHeight: "100vh", background: "#070b10" }}>
       <Navbar />
-      <Hero />
-      <About />
-      <Index />
-      <ConflictSection />
-      <TradeSection />
-      <StabilitySection />
-      <RelationshipSection />
-      <CountryRelationships />
-      <QuizSection />
+      <main><Screen /></main>
+      {currentPage && <a href="/#explore" style={{ display: "block", textAlign: "center", padding: 24, color: "#dfa92a" }}>← All sections</a>}
       <Footer />
     </div>
   );
