@@ -33,8 +33,9 @@ const currentPage = pages.find(page => location.pathname === "/" + page.slug + "
 const NAV_LINKS = pages.map(page => ({ href: "/" + page.slug + "/", label: page.label }));
 
 // Keep bookmarks from the original scrolling site working.
-if (location.pathname === "/" && pages.some(page => page.slug === location.hash.slice(1))) {
-  location.replace("/" + location.hash.slice(1) + "/" + location.search);
+const legacySlug = location.hash === "#index" ? "topics" : location.hash.slice(1);
+if (location.pathname === "/" && pages.some(page => page.slug === legacySlug)) {
+  location.replace("/" + legacySlug + "/" + location.search);
 }
 
 const SECTIONS = [
@@ -422,7 +423,7 @@ function About() {
 
 function Index() {
   return (
-    <section id="index" style={{ background: "rgb(19, 34, 54)", padding: "80px 0", borderTop: "1px solid #1a2435" }}>
+    <section id="topics" style={{ background: "rgb(19, 34, 54)", padding: "80px 0", borderTop: "1px solid #1a2435" }}>
       <div style={{ maxWidth: 900, margin: "0 auto", padding: "0 24px" }}>
         <div style={{ marginBottom: 8, fontFamily: "JetBrains Mono, monospace", fontSize: 11, color: "#dfa92a", letterSpacing: 2 }}>
           INDEX
@@ -1095,7 +1096,7 @@ function CountryRelationships() {
 
 const screens = {
   about: About,
-  index: Index,
+  topics: Index,
   conflicts: ConflictSection,
   trade: TradeSection,
   stability: StabilitySection,

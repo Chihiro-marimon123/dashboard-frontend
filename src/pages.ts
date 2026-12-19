@@ -1,6 +1,6 @@
 export const pages = [
   { slug: "about", label: "About", description: "Learn how Globeneath uses public data to put global events in context.", explore: "the story behind this website" },
-  { slug: "index", label: "Index", description: "Find the four questions that guide our maps, charts and rankings.", explore: "the topic index" },
+  { slug: "topics", label: "Index", description: "Find the four questions that guide our maps, charts and rankings.", explore: "the topic index" },
   { slug: "conflicts", label: "Conflicts", description: "Compare the human and economic costs of conflicts using battle deaths and changes in GDP.", explore: "conflict rankings" },
   { slug: "trade", label: "Trade Impact", description: "Trace how wars disrupt trade routes and affect the prices of food, fuel and fertilizer.", explore: "the impact on global trade" },
   { slug: "stability", label: "Stability", description: "Compare political stability with economic growth on interactive world maps.", explore: "stability by country" },
