@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { UKRAINE_PRICES } from "../ukrainePrices";
+import { useId, useState } from "react";
 import { ComposableMap, Geographies, Geography, Marker } from "react-simple-maps";
 import { geoNaturalEarth1 } from "d3-geo";
 import { conflictsByEconomicLoss, conflictTradeData, conflictTradeRoutes, ordinal, type ConflictTradeRoute } from "../data";
@@ -34,54 +35,18 @@ const COMMODITY_PRICE_SERIES = COMMODITY_PRICE_ROWS.map(([name, unit, values]) =
   })),
 }));
 const RESOURCE_SUPPORTED_CONFLICT = "Russia-Ukraine War";
-const RESOURCE_SUPPORTED_SERIES = new Set([
-  "Crude oil, average",
-  "Crude oil, Brent",
-  "Crude oil, Dubai",
-  "Crude oil, WTI",
-  "Coal, Australian",
-  "Coal, South African **",
-  "Natural gas, US",
-  "Natural gas, Europe",
-  "Liquefied natural gas, Japan",
-  "Wheat, US SRW",
-  "Wheat, US HRW",
-  "Barley",
-  "Soybean oil",
-  "Rapeseed oil",
-  "Sunflower oil",
-  "Phosphate rock",
-  "DAP",
-  "TSP",
-  "Urea",
-  "Potassium chloride **",
-  "Copper",
-  "Tin",
-]);
-const DISPLAYED_RESOURCE_SERIES = new Set([
-  "Crude oil, average",
-  "Coal, Australian",
-  "Natural gas, Europe",
-  "Wheat, US SRW",
-  "Wheat, US HRW",
-  "Soybean oil",
-  "Rapeseed oil",
-  "Sunflower oil",
-  "Phosphate rock",
-  "DAP",
-  "TSP",
-  "Urea",
-  "Potassium chloride **",
-]);
-
-function CommodityPriceChart({ name, unit, change, highlightYear, highlightNextYear, prices }: {
+function CommodityPriceChart({ name, unit, summary, source, change, highlightYear, highlightNextYear, prices }: {
   name: string;
   unit: string;
   change: number;
   highlightYear: number;
   highlightNextYear: number;
+  summary: string;
+  source: { title: string; url: string };
   prices: { year: number; value: number | null }[];
 }) {
+  const [expanded, setExpanded] = useState(false);
+  const detailsId = useId();
   const chartWidth = 440;
   const chartHeight = 240;
   const margins = { top: 16, right: 12, bottom: 50, left: 58 };
@@ -112,11 +77,20 @@ function CommodityPriceChart({ name, unit, change, highlightYear, highlightNextY
   return (
     <article style={{ minWidth: 0, border: "1px solid #263342", borderRadius: 8, background: "#0c1118", padding: 16 }}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "baseline", marginBottom: 8 }}>
-        <h4 style={{ margin: 0, color: "#dde4ee", fontSize: 14, fontWeight: 600, lineHeight: 1.4 }}>{name}</h4>
+        <h4 style={{ margin: 0, color: "#dde4ee", fontSize: 14, fontWeight: 600, lineHeight: 1.4 }}>
+          <button type="button" aria-expanded={expanded} aria-controls={detailsId} onClick={() => setExpanded(!expanded)}
+            style={{ background: "none", border: 0, padding: 0, font: "inherit", color: "inherit", textAlign: "left", cursor: "pointer" }}>
+            {name}
+          </button>
+        </h4>
         <div style={{ display: "flex", flexShrink: 0, alignItems: "baseline", gap: 8 }}>
           <span style={{ color: change >= 0 ? "#e3b84e" : "#e07b70", fontFamily: "JetBrains Mono, monospace", fontSize: 11 }}>{change > 0 ? "+" : ""}{change.toFixed(1)}%</span>
           <span style={{ color: "#7a8899", fontFamily: "JetBrains Mono, monospace", fontSize: 10 }}>{unit}</span>
         </div>
+      </div>
+      <div id={detailsId} hidden={!expanded} style={{ marginBottom: 12, fontSize: 13, lineHeight: 1.65, color: "#b0b8c8" }}>
+        <p style={{ margin: "0 0 6px" }}>{summary}</p>
+        <a href={source.url} target="_blank" rel="noreferrer" style={{ color: "#e3b84e" }}>{source.title} ↗</a>
       </div>
       <svg viewBox={`0 0 ${chartWidth} ${chartHeight}`} role="img" aria-label={`${name} annual average price from 2000 to 2026`} style={{ display: "block", width: "100%", height: "auto", overflow: "visible" }}>
         {yTicks.map((tick, index) => {
@@ -137,7 +111,7 @@ function CommodityPriceChart({ name, unit, change, highlightYear, highlightNextY
         )}
         {prices.map((point, index) => point.value === null ? null : (
           <circle key={point.year} cx={x(index)} cy={y(point.value)} r={highlightedIndices.includes(index) ? 4.5 : 2.2} fill={highlightedIndices.includes(index) ? "#45d483" : "#f0c75e"} stroke={highlightedIndices.includes(index) ? "#0c1118" : "none"} strokeWidth={1.5}>
-            <title>{`${point.year}: ${point.value} ${unit}`}</title>
+            <title>{`${point.year}: ${point.value.toFixed(2)} ${unit}`}</title>
           </circle>
         ))}
         {xTicks.map((index) => (
@@ -396,8 +370,7 @@ export default function TradeSection() {
   const isSyriaConflict = conflict.name === "Syrian Civil War";
   const crudeOilSeries = COMMODITY_PRICE_SERIES.find((series) => series.name === "Crude oil, average");
   const crudeOilSince2010 = crudeOilSeries?.prices.filter((point) => point.year >= 2010) ?? [];
-  const commodityPriceMatches = hasReportBackedConflict ? COMMODITY_PRICE_SERIES.flatMap((series) => {
-    if (!RESOURCE_SUPPORTED_SERIES.has(series.name) || !DISPLAYED_RESOURCE_SERIES.has(series.name)) return [];
+  const commodityPriceMatches = hasReportBackedConflict ? UKRAINE_PRICES.flatMap((series) => {
     const previousPrice = series.prices.find((point) => point.year === onsetYear - 1)?.value;
     const onsetPrice = series.prices.find((point) => point.year === onsetYear)?.value;
     if (previousPrice === null || previousPrice === undefined || onsetPrice === null || onsetPrice === undefined || previousPrice === 0) return [];
@@ -707,22 +680,29 @@ export default function TradeSection() {
             {isSyriaConflict
               ? "WESP 2014 identifies the Syrian conflict as part of the geopolitical tensions affecting oil markets. It reports significant international oil-price fluctuations in 2013 amid geopolitical issues; concern about supply disruptions in the region can put upward pressure on crude prices."
               : hasReportBackedConflict
-              ? `${onsetYear - 1} to ${onsetYear}: ${commodityPriceMatches.length} source-supported commodity price series changed by at least 10% in absolute terms. The report links the Ukraine invasion to energy and food price spikes and names natural gas, coal, wheat, barley, seed oils, fertilizers, copper, and tin. Regional duplicates use an average series when available, otherwise one representative region; the ${onsetYear - 1}–${onsetYear} line segment is highlighted in green.`
+              ? "These six benchmarks rose sharply as Russia’s invasion of Ukraine disrupted production and trade. The green segment compares 2021 and 2022 annual averages. The percentages reflect the full price change, including the effects of recovering demand and existing supply constraints."
               : `The cited report specifically links commodity price spikes to the 2022 Russian invasion of Ukraine. It does not identify product-level price changes linked to ${conflict.name}.`}
           </p>
           {commodityPriceMatches.length > 0 ? (
+            <>
+              <strong style={{ display: "block", marginBottom: 16, color: "#e3b84e", fontSize: 14, fontWeight: 700 }}>
+                Click a commodity name to see how the conflict affected its price and read the sources.
+              </strong>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 360px), 1fr))", gap: 12 }}>
               {commodityPriceMatches.map((series) => (
                 <CommodityPriceChart key={series.name} {...series} highlightYear={onsetYear - 1} highlightNextYear={onsetYear} />
               ))}
             </div>
+            </>
           ) : isSyriaConflict && crudeOilSince2010.length > 0 ? (
             <SyriaOilPriceContext prices={crudeOilSince2010} />
           ) : (
             <p style={{ color: "#7a8899", fontSize: 13 }}>{hasReportBackedConflict ? "No named commodity series with comparable data met the 10% threshold." : "No charts are shown because the cited resource does not support a specific commodity-price link for this conflict."}</p>
           )}
           <p style={{ margin: "18px 0 0", color: "#687789", fontSize: 11, lineHeight: 1.7 }}>
-            Only products linked to the Ukraine invasion in the cited book are considered; no link is inferred for the other conflicts. Prices are nominal US dollars and are averaged by calendar year; 2026 is the January–October average (latest data available in the November 2026 release). Sources: <a href="https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx" target="_blank" rel="noreferrer" style={{ color: "#9aa6b5" }}>World Bank Pink Sheet</a>; <a href="https://thedocs.worldbank.org/en/doc/b4ff84b2d5dc4d0963a5074102460cc1-0350012022/original/Commodity-Markets.pdf" target="_blank" rel="noreferrer" style={{ color: "#9aa6b5" }}>Commodity Markets: Evolution, Challenges, and Policies (Chapter 4, p. 221)</a>.
+            {hasReportBackedConflict
+              ? "Prices are calendar-year averages of monthly benchmarks in nominal US dollars. The 2026 points cover January–November only (December 2026 release). Regional prices represent individual markets."
+              : "Prices are annual averages in nominal US dollars. The 2026 figure covers January–October (November 2026 release)."} Sources: <a href="https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx" target="_blank" rel="noreferrer" style={{ color: "#9aa6b5" }}>World Bank Pink Sheet</a>; <a href="https://thedocs.worldbank.org/en/doc/b4ff84b2d5dc4d0963a5074102460cc1-0350012022/original/Commodity-Markets.pdf" target="_blank" rel="noreferrer" style={{ color: "#9aa6b5" }}>Commodity Markets: Evolution, Challenges, and Policies (Chapter 4, p. 221)</a>.
           </p>
         </div>
       </div>
