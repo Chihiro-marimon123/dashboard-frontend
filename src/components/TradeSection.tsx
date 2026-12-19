@@ -77,7 +77,7 @@ function CommodityPriceChart({ name, unit, summary, source, change, highlightYea
   return (
     <article style={{ minWidth: 0, border: "1px solid #263342", borderRadius: 8, background: "#0c1118", padding: 16 }}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "baseline", marginBottom: 8 }}>
-        <h4 style={{ margin: 0, color: "#dde4ee", fontSize: 14, fontWeight: 600, lineHeight: 1.4 }}>
+        <h4 style={{ margin: 0, color: "#7dd3fc", fontSize: 16, fontWeight: 600, lineHeight: 1.4 }}>
           <button type="button" aria-expanded={expanded} aria-controls={detailsId} onClick={() => setExpanded(!expanded)}
             style={{ background: "none", border: 0, padding: 0, font: "inherit", color: "inherit", textAlign: "left", cursor: "pointer" }}>
             {name}
