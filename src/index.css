@@ -271,3 +271,16 @@ body {
     overflow: visible;
   }
 }
+
+.relationship-detail {
+  animation: relationship-detail-in 220ms ease-out;
+}
+
+@keyframes relationship-detail-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .relationship-detail { animation: none; }
+}

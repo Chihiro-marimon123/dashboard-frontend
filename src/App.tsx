@@ -8,26 +8,12 @@ import IndiaSources from "./components/IndiaSources";
 import USSources from "./components/USSources";
 import UKSources from "./components/UKSources";
 import JapanSources from "./components/JapanSources";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import ConflictSection from "./components/ConflictSection";
 import TradeSection from "./components/TradeSection";
 import StabilitySection from "./components/StabilitySection";
 import RelationshipSection from "./components/RelationshipSection";
-import japanInfographic from "./attachments/ChatGPT Image Sep 11, 2026 at 11_41_38 PM.png";
-import unitedStatesInfographic from "./attachments/ChatGPT Image Sep 5, 2026 at 12_10_54 AM (1).png";
-import canadaInfographic from "./attachments/ChatGPT Image Sep 5, 2026 at 12_12_47 AM (2).png";
-import unitedKingdomInfographic from "./attachments/ChatGPT Image Sep 5, 2026 at 12_12_48 AM (3).png";
-import franceInfographic from "./attachments/ChatGPT Image Sep 5, 2026 at 12_12_49 AM (4).png";
-import germanyRelationshipMap from "../image/image19/germany_relationship_map_2026.svg";
-import italyRelationshipMap from "../image/image16/italy_relationship_map_2026.svg";
-import russiaRelationshipMap from "../image/image20/russia_relationship_map_2026.svg";
-import chinaRelationshipMap from "../image/image18/china_relationship_map_2026.svg";
-import indiaRelationshipMap from "../image/image21/india_relationship_map_2026.svg";
-import usRelationshipMap from "../image/image12/us_relationship_map_2026.png";
-import japanRelationshipMap from "../image/image13/japan_relationship_map_flags_in_boxes-2.png";
-import canadaRelationshipMap from "../image/image14/canada_relationship_map_2026.png";
-import franceRelationshipMap from "../image/image15/france_relationship_map_2026.png";
-import ukRelationshipMap from "../image/image17/uk_relationship_map_2026.png";
+import RelationshipSpectrum from "./components/RelationshipSpectrum";
 
 const currentPage = pages.find(page => location.pathname === "/" + page.slug + "/" || location.pathname === "/" + page.slug);
 const NAV_LINKS = pages.map(page => ({ href: "/" + page.slug + "/", label: page.label }));
@@ -66,17 +52,19 @@ const SECTIONS = [
 ];
 
 const RELATIONSHIP_INFOGRAPHICS = [
-  { country: "Japan", image: japanInfographic },
-  { country: "United States", image: unitedStatesInfographic },
-  { country: "Canada", image: canadaInfographic },
-  { country: "United Kingdom", image: unitedKingdomInfographic },
-  { country: "France", image: franceInfographic },
-  { country: "Germany", image: germanyRelationshipMap },
-  { country: "Italy", image: italyRelationshipMap },
-  { country: "Russia", image: russiaRelationshipMap },
-  { country: "China", image: chinaRelationshipMap },
-  { country: "India", image: indiaRelationshipMap },
+  { country: "Japan" },
+  { country: "United States" },
+  { country: "Canada" },
+  { country: "United Kingdom" },
+  { country: "France" },
+  { country: "Germany" },
+  { country: "Italy" },
+  { country: "Russia" },
+  { country: "China" },
+  { country: "India" },
 ];
+
+const PROFILED_COUNTRIES = RELATIONSHIP_INFOGRAPHICS.map((item) => item.country);
 
 const COUNTRY_CAPITAL_POSITIONS = [
   { country: "United States", flag: "🇺🇸", x: 180, y: 215 },
@@ -89,59 +77,6 @@ const COUNTRY_CAPITAL_POSITIONS = [
   { country: "Russia", flag: "🇷🇺", x: 610, y: 110 },
   { country: "China", flag: "🇨🇳", x: 690, y: 258 },
   { country: "India", flag: "🇮🇳", x: 605, y: 340 },
-] as const;
-
-const COUNTRY_ROTATION = [
-  "Canada",
-  "United States",
-  "United Kingdom",
-  "France",
-  "Germany",
-  "Italy",
-  "India",
-  "Russia",
-  "China",
-  "Japan",
-] as const;
-
-const JAPAN_SLIDES = [
-  japanRelationshipMap,
-] as const;
-
-const CHINA_SLIDES = [
-  chinaRelationshipMap,
-] as const;
-
-const UK_SLIDES = [
-  ukRelationshipMap,
-] as const;
-
-const GERMANY_SLIDES = [
-  germanyRelationshipMap,
-] as const;
-
-const CANADA_SLIDES = [
-  canadaRelationshipMap,
-] as const;
-
-const US_SLIDES = [
-  usRelationshipMap,
-] as const;
-
-const ITALY_SLIDES = [
-  italyRelationshipMap,
-] as const;
-
-const FRANCE_SLIDES = [
-  franceRelationshipMap,
-] as const;
-
-const RUSSIA_SLIDES = [
-  russiaRelationshipMap,
-] as const;
-
-const INDIA_SLIDES = [
-  indiaRelationshipMap,
 ] as const;
 
 const COUNTRY_BRIEF_DESCRIPTIONS: Record<string, string[]> = {
@@ -702,134 +637,16 @@ function Footer() {
 
 function CountryRelationships() {
   const [selectedProfile, setSelectedProfile] = useState<(typeof RELATIONSHIP_INFOGRAPHICS)[number] | null>(RELATIONSHIP_INFOGRAPHICS[0]);
-  const [japanSlideIndex, setJapanSlideIndex] = useState(0);
-  const [chinaSlideIndex, setChinaSlideIndex] = useState(0);
-  const [ukSlideIndex, setUkSlideIndex] = useState(0);
-  const [germanySlideIndex, setGermanySlideIndex] = useState(0);
-  const [canadaSlideIndex, setCanadaSlideIndex] = useState(0);
-  const [usSlideIndex, setUsSlideIndex] = useState(0);
-  const [italySlideIndex, setItalySlideIndex] = useState(0);
-  const [franceSlideIndex, setFranceSlideIndex] = useState(0);
-  const [russiaSlideIndex, setRussiaSlideIndex] = useState(0);
-  const [indiaSlideIndex, setIndiaSlideIndex] = useState(0);
-  const [isImageFullscreen, setIsImageFullscreen] = useState(false);
-  const [miniMapPosition, setMiniMapPosition] = useState<{ left: number; top: number } | null>(null);
-  const miniMapRef = useRef<HTMLDivElement>(null);
-  const miniMapDragStart = useRef<{ pointerX: number; pointerY: number; left: number; top: number } | null>(null);
-
-  useEffect(() => {
-    if (!isImageFullscreen) return;
-    const previousOverflow = document.body.style.overflow;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsImageFullscreen(false);
-    };
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [isImageFullscreen]);
 
   const activeCountry = selectedProfile ? selectedProfile.country : RELATIONSHIP_INFOGRAPHICS[0].country;
-  const activeProfile = selectedProfile ?? RELATIONSHIP_INFOGRAPHICS.find((profile) => profile.country === activeCountry) ?? RELATIONSHIP_INFOGRAPHICS[0];
+  const activeProfile = selectedProfile ?? RELATIONSHIP_INFOGRAPHICS[0];
   const activeDescription = COUNTRY_BRIEF_DESCRIPTIONS[activeProfile.country] ?? ["", ""];
+  const activeFlag = COUNTRY_CAPITAL_POSITIONS.find((item) => item.country === activeCountry)?.flag ?? "";
 
-  const startMiniMapDrag = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (!miniMapRef.current) return;
-    const bounds = miniMapRef.current.getBoundingClientRect();
-    miniMapDragStart.current = {
-      pointerX: event.clientX,
-      pointerY: event.clientY,
-      left: bounds.left,
-      top: bounds.top,
-    };
-    event.currentTarget.setPointerCapture(event.pointerId);
-    event.preventDefault();
+  const openCountry = (country: string) => {
+    const profile = RELATIONSHIP_INFOGRAPHICS.find((item) => item.country === country);
+    if (profile) setSelectedProfile(profile);
   };
-
-  const moveMiniMap = (event: React.PointerEvent<HTMLDivElement>) => {
-    const start = miniMapDragStart.current;
-    const panel = miniMapRef.current;
-    if (!start || !panel) return;
-    const bounds = panel.getBoundingClientRect();
-    setMiniMapPosition({
-      left: Math.max(0, Math.min(window.innerWidth - bounds.width, start.left + event.clientX - start.pointerX)),
-      top: Math.max(0, Math.min(window.innerHeight - bounds.height, start.top + event.clientY - start.pointerY)),
-    });
-  };
-
-  const stopMiniMapDrag = () => {
-    miniMapDragStart.current = null;
-  };
-
-  const getSlidesForCountry = (country: string) => {
-    switch (country) {
-      case "Japan": return JAPAN_SLIDES;
-      case "China": return CHINA_SLIDES;
-      case "United Kingdom": return UK_SLIDES;
-      case "Germany": return GERMANY_SLIDES;
-      case "Canada": return CANADA_SLIDES;
-      case "United States": return US_SLIDES;
-      case "Italy": return ITALY_SLIDES;
-      case "France": return FRANCE_SLIDES;
-      case "Russia": return RUSSIA_SLIDES;
-      case "India": return INDIA_SLIDES;
-      default: return [activeProfile.image];
-    }
-  };
-
-  const getSlideIndexForCountry = (country: string) => {
-    switch (country) {
-      case "Japan": return japanSlideIndex;
-      case "China": return chinaSlideIndex;
-      case "United Kingdom": return ukSlideIndex;
-      case "Germany": return germanySlideIndex;
-      case "Canada": return canadaSlideIndex;
-      case "United States": return usSlideIndex;
-      case "Italy": return italySlideIndex;
-      case "France": return franceSlideIndex;
-      case "Russia": return russiaSlideIndex;
-      case "India": return indiaSlideIndex;
-      default: return 0;
-    }
-  };
-
-  const setSlideIndexForCountry = (country: string, nextIndex: number) => {
-    const slides = getSlidesForCountry(country);
-    const wrappedIndex = (nextIndex + slides.length) % slides.length;
-
-    switch (country) {
-      case "Japan": setJapanSlideIndex(wrappedIndex); break;
-      case "China": setChinaSlideIndex(wrappedIndex); break;
-      case "United Kingdom": setUkSlideIndex(wrappedIndex); break;
-      case "Germany": setGermanySlideIndex(wrappedIndex); break;
-      case "Canada": setCanadaSlideIndex(wrappedIndex); break;
-      case "United States": setUsSlideIndex(wrappedIndex); break;
-      case "Italy": setItalySlideIndex(wrappedIndex); break;
-      case "France": setFranceSlideIndex(wrappedIndex); break;
-      case "Russia": setRussiaSlideIndex(wrappedIndex); break;
-      case "India": setIndiaSlideIndex(wrappedIndex); break;
-      default: break;
-    }
-  };
-
-  const goToPreviousSlide = () => {
-    const slides = getSlidesForCountry(activeCountry);
-    const currentIndex = getSlideIndexForCountry(activeCountry);
-    setSlideIndexForCountry(activeCountry, currentIndex - 1 + slides.length);
-  };
-
-  const goToNextSlide = () => {
-    const slides = getSlidesForCountry(activeCountry);
-    const currentIndex = getSlideIndexForCountry(activeCountry);
-    setSlideIndexForCountry(activeCountry, currentIndex + 1);
-  };
-
-  const currentSlideIndex = getSlideIndexForCountry(activeCountry);
-  const activeSlides = getSlidesForCountry(activeCountry);
-  const currentImage = activeSlides[currentSlideIndex] ?? activeProfile.image;
-  const currentAltText = `${activeProfile.country} relationship visual ${currentSlideIndex + 1}`;
 
   return (
     <section id="country-relationships" style={{ background: "#070b10", padding: "80px 0", borderTop: "1px solid #1a2435" }}>
@@ -912,90 +729,22 @@ function CountryRelationships() {
             background: "#0b1017",
             border: "1px solid #1a2435",
             borderRadius: 14,
-            padding: 18,
+            padding: 24,
             maxWidth: 1100,
             margin: "0 auto",
           }}
         >
-          <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
-            <div style={{ fontFamily: "JetBrains Mono, monospace", fontSize: 11, color: "#dfa92a", letterSpacing: 2, textTransform: "uppercase" }}>
-              {activeProfile.country}
-            </div>
-          </div>
+          <RelationshipSpectrum
+            key={activeCountry}
+            country={activeCountry}
+            flag={activeFlag}
+            profiledCountries={PROFILED_COUNTRIES}
+            onOpenCountry={openCountry}
+          />
 
-          <div style={{ display: "flex", alignItems: "center", gap: 16, justifyContent: "center" }}>
-            {activeSlides.length > 1 && (
-              <button
-                type="button"
-                onClick={goToPreviousSlide}
-                aria-label="Previous country profile image"
-                style={{
-                  width: 42,
-                  height: 42,
-                  borderRadius: "50%",
-                  border: "1px solid #243447",
-                  background: "#111922",
-                  color: "#dde4ee",
-                  fontSize: 24,
-                  lineHeight: 1,
-                  cursor: "pointer",
-                  flexShrink: 0,
-                }}
-              >
-                ←
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setIsImageFullscreen(true)}
-              aria-label={`View ${activeProfile.country} profile image fullscreen`}
-              title="View fullscreen"
-              style={{ flex: "1 1 auto", display: "flex", justifyContent: "center", border: 0, padding: 0, background: "transparent", cursor: "zoom-in" }}
-            >
-              <img
-                src={currentImage}
-                alt={currentAltText}
-                style={{
-                  display: "block",
-                  width: "auto",
-                  maxWidth: "100%",
-                  height: "auto",
-                  maxHeight: "78vh",
-                  objectFit: "contain",
-                  margin: "0 auto",
-                  borderRadius: 8,
-                  background: "#fff",
-                  boxShadow: "0 16px 40px rgba(0,0,0,0.5)",
-                  imageRendering: "auto",
-                }}
-              />
-            </button>
-
-            {activeSlides.length > 1 && (
-              <button
-                type="button"
-                onClick={goToNextSlide}
-                aria-label="Next country profile image"
-                style={{
-                  width: 42,
-                  height: 42,
-                  borderRadius: "50%",
-                  border: "1px solid #243447",
-                  background: "#111922",
-                  color: "#dde4ee",
-                  fontSize: 24,
-                  lineHeight: 1,
-                  cursor: "pointer",
-                  flexShrink: 0,
-                }}
-              >
-                →
-              </button>
-            )}
-          </div>
-
-          <div style={{ marginTop: 16, color: "#dde4ee", fontSize: 14, lineHeight: 1.7 }}>
+          <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid #1a2435", color: "#dde4ee", fontSize: 14, lineHeight: 1.7 }}>
+            <div>{activeDescription[0]}</div>
+            <div style={{ color: "#7a8899" }}>{activeDescription[1]}</div>
             {activeCountry === "China" && <ChinaSources />}
             {activeCountry === "Russia" && <RussiaSources />}
             {activeCountry === "Canada" && <CanadaSources />}
@@ -1004,92 +753,9 @@ function CountryRelationships() {
             {activeCountry === "United Kingdom" && <UKSources />}
             {activeCountry === "Japan" && <JapanSources />}
             {(activeCountry === "Italy" || activeCountry === "Germany" || activeCountry === "France") && <EuropeanSources country={activeCountry} />}
-            <div>{activeDescription[0]}</div>
-            <div style={{ color: "#7a8899" }}>{activeDescription[1]}</div>
           </div>
         </div>
       </div>
-      {isImageFullscreen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${activeProfile.country} profile image`}
-          onClick={() => setIsImageFullscreen(false)}
-          style={{ position: "fixed", inset: 0, zIndex: 2000, display: "flex", alignItems: "center", justifyContent: "center", padding: 24, background: "rgba(3, 6, 10, 0.97)" }}
-        >
-          <button
-            type="button"
-            onClick={() => setIsImageFullscreen(false)}
-            aria-label="Close fullscreen image"
-            style={{ position: "absolute", top: 18, right: 20, zIndex: 2, border: "1px solid #3b536e", borderRadius: 6, background: "#111922", color: "#dde4ee", padding: "9px 13px", cursor: "pointer", fontSize: 13 }}
-          >
-            Close
-          </button>
-          <img
-            src={currentImage}
-            alt={currentAltText}
-            onClick={(event) => event.stopPropagation()}
-            style={{ display: "block", maxWidth: "96vw", maxHeight: "94vh", width: "auto", height: "auto", objectFit: "contain", borderRadius: 6, boxShadow: "0 20px 70px rgba(0,0,0,0.7)" }}
-          />
-          {activeCountry === "China" && <ChinaSources fullscreen />}
-          {activeCountry === "Russia" && <RussiaSources fullscreen />}
-          {activeCountry === "Canada" && <CanadaSources fullscreen />}
-          {activeCountry === "India" && <IndiaSources fullscreen />}
-          {activeCountry === "United States" && <USSources fullscreen />}
-          {activeCountry === "United Kingdom" && <UKSources fullscreen />}
-          {activeCountry === "Japan" && <JapanSources fullscreen />}
-          {(activeCountry === "Italy" || activeCountry === "Germany" || activeCountry === "France") && <EuropeanSources country={activeCountry} fullscreen />}
-          <div
-            ref={miniMapRef}
-            onClick={(event) => event.stopPropagation()}
-            onPointerMove={moveMiniMap}
-            onPointerUp={stopMiniMapDrag}
-            onPointerCancel={stopMiniMapDrag}
-            style={{ position: "absolute", left: miniMapPosition?.left ?? 20, top: miniMapPosition?.top, bottom: miniMapPosition ? undefined : 20, width: "min(340px, calc(100vw - 40px))", padding: 12, border: "1px solid #304258", borderRadius: 8, background: "rgba(7, 11, 16, 0.94)", boxShadow: "0 12px 40px rgba(0,0,0,0.55)" }}
-          >
-            <div
-              onPointerDown={startMiniMapDrag}
-              style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 8, cursor: "grab", touchAction: "none", userSelect: "none" }}
-            >
-              <span style={{ color: "#dfa92a", fontFamily: "JetBrains Mono, monospace", fontSize: 10, letterSpacing: 1 }}>SELECT COUNTRY</span>
-              <span style={{ color: "#dde4ee", fontSize: 12 }}>{activeProfile.country}</span>
-            </div>
-            <svg viewBox="0 0 900 430" role="group" aria-label="World map country selector" style={{ display: "block", width: "100%", height: "auto", borderRadius: 5, background: "#0b1420" }}>
-              <g fill="#1b2b3c" stroke="#34485e" strokeWidth={1.5}>
-                <path d="M 70 190 Q 98 138 150 120 L 210 80 Q 238 68 252 98 L 256 150 L 226 210 L 192 234 L 150 260 L 112 252 L 90 218 Z" />
-                <path d="M 292 112 L 324 92 L 352 96 L 372 88 L 394 96 L 423 111 L 447 122 L 437 160 L 392 176 L 354 170 L 316 152 Z" />
-                <path d="M 348 186 L 390 188 L 432 212 L 448 258 L 432 332 L 392 360 L 360 330 L 346 276 L 338 228 Z" />
-                <path d="M 456 114 L 505 90 L 560 78 L 620 104 L 670 126 L 718 104 L 794 118 L 810 154 L 776 206 L 718 224 L 668 246 L 620 206 L 584 181 L 536 206 L 500 210 L 472 166 Z" />
-                <path d="M 568 332 L 620 326 L 648 352 L 634 400 L 592 394 L 570 360 Z" />
-              </g>
-              {COUNTRY_CAPITAL_POSITIONS.map(({ country, flag, x, y }) => {
-                const profile = RELATIONSHIP_INFOGRAPHICS.find((item) => item.country === country);
-                if (!profile) return null;
-                const isSelected = activeCountry === country;
-                return (
-                  <g
-                    key={country}
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`Select ${country}`}
-                    onClick={() => setSelectedProfile(profile)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
-                        setSelectedProfile(profile);
-                      }
-                    }}
-                    style={{ cursor: "pointer", outline: "none" }}
-                  >
-                    <circle cx={x} cy={y} r={isSelected ? 21 : 17} fill={isSelected ? "rgba(223,169,42,0.28)" : "rgba(7,11,16,0.82)"} stroke={isSelected ? "#f6d365" : "#8b9aab"} strokeWidth={isSelected ? 4 : 2} />
-                    <text x={x} y={y + 6} textAnchor="middle" fontSize={19} style={{ pointerEvents: "none", userSelect: "none" }}>{flag}</text>
-                  </g>
-                );
-              })}
-            </svg>
-          </div>
-        </div>
-      )}
     </section>
   );
 }
