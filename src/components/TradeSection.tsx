@@ -1,4 +1,4 @@
-import { cases, tradeIndex } from "./TradeHome";
+import { tradeIndex } from "./TradeHome";
 import { UKRAINE_PRICES } from "../ukrainePrices";
 import { useId, useState } from "react";
 import { ComposableMap, Geographies, Geography, Marker } from "react-simple-maps";
@@ -335,12 +335,11 @@ function getSudanCommodityDirection(entry: SudanCommodityChange) {
 }
 
 export default function TradeSection() {
-  const selectedConflict = tradeIndex;
   const [hoveredCommodityCountry, setHoveredCommodityCountry] = useState<UkraineCommodityChange | null>(null);
   const [hoveredSyriaOilCountry, setHoveredSyriaOilCountry] = useState<SyriaOilTradeChange | null>(null);
   const [hoveredVenezuelaOilCountry, setHoveredVenezuelaOilCountry] = useState<VenezuelaOilTradeChange | null>(null);
   const [hoveredSudanCommodityCountry, setHoveredSudanCommodityCountry] = useState<SudanCommodityChange | null>(null);
-  const conflict = conflictsByEconomicLoss[selectedConflict];
+  const conflict = conflictsByEconomicLoss[tradeIndex];
   const trade = conflictTradeData.find((entry) => entry.rank === conflict.rank);
   const selectedCountryId = trade ? String(Number(trade.countryId)) : undefined;
   const tradeRoute = conflictTradeRoutes.find((route) => route.rank === conflict.rank);
@@ -390,27 +389,6 @@ export default function TradeSection() {
           <a href="/trade/" style={{ color: "#dfa92a" }}>← Trade Impact · All conflicts</a>
         </div>
         <h1 style={{ fontFamily: "Fraunces, serif", fontSize: 38, color: "#dde4ee", marginBottom: 24 }}>{conflict.name}</h1>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 36 }}>
-          {cases.map((item, index) => (
-            <a key={item.rank} href={item.href} aria-current={index === selectedConflict ? "page" : undefined}
-              style={{
-                padding: "8px 16px",
-                borderRadius: 6,
-                border: `1px solid ${index === selectedConflict ? "#dfa92a" : "#1a2435"}`,
-                background: index === selectedConflict ? "#1a160a" : "transparent",
-                cursor: "pointer",
-                fontFamily: "JetBrains Mono, monospace",
-                fontSize: 12,
-                color: index === selectedConflict ? "#dfa92a" : "#7a8899",
-                transition: "all 0.2s",
-              }}
-            >
-              <span style={{ opacity: 0.6 }}>{ordinal(item.rank)} · </span>
-              {item.country}
-            </a>
-          ))}
-        </div>
-
         <div style={{ marginBottom: 12 }}>
           <div style={{ fontSize: 16, fontWeight: 600, color: "#dde4ee" }}>
             Trade in {conflict.country}: exports and imports
