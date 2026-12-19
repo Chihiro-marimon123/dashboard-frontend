@@ -391,10 +391,11 @@ export default function RelationshipSection() {
   const [hoveredCountry, setHoveredCountry] = useState<string | null>(null)
   const [selectedCountry, setSelectedCountry] = useState<string | null>(null)
 
-  const activeRels = relationships.filter(
-    (r) =>
-      !hoveredCountry || r.from === hoveredCountry || r.to === hoveredCountry,
-  )
+  const [touchPartner, setTouchPartner] = useState<string | null>(null)
+  const toggleCountry = (id: string) => {
+    setTouchPartner(null)
+    setSelectedCountry(current => current === id ? null : id)
+  }
 
   const filteredRelationships = selectedCountry
     ? relationships
@@ -409,6 +410,16 @@ export default function RelationshipSection() {
   const selectedTopRelationship = selectedCountry
     ? filteredRelationships[0] ?? null
     : null
+
+  const topPartner = selectedTopRelationship?.from === selectedCountry
+    ? selectedTopRelationship?.to
+    : selectedTopRelationship?.from
+  const partnerId = touchPartner ?? hoveredCountry
+  const partner = partnerId && selectedCountry && partnerId !== selectedCountry
+    ? getCountry(partnerId) : null
+  const pair = partner && filteredRelationships.find(
+    r => r.from === partner.id || r.to === partner.id,
+  )
 
   const allianceRelationships = selectedCountry
     ? relationships.filter(
@@ -477,7 +488,7 @@ export default function RelationshipSection() {
             fontFamily: "Inter, sans-serif",
           }}
         >
-          Click on a country to see its specific relationships.
+          Select a country. Gold rings mark the first pair in the table (#1). Hover or tap a connected country to see the relationship.
         </div>
 
         {/* Network diagram */}
@@ -486,13 +497,13 @@ export default function RelationshipSection() {
             background: "#0a0e16",
             border: "1px solid #1a2435",
             borderRadius: 12,
-            overflow: "hidden",
+            containerType: "inline-size",
             position: "relative",
           }}
         >
           <svg
             viewBox={`0 0 ${W} ${H}`}
-            style={{ width: "100%", height: "auto", display: "block" }}
+            style={{ width: "100%", height: "auto", display: "block", borderRadius: 12 }}
           >
             <defs>
               <radialGradient id="bgGrad" cx="50%" cy="50%">
@@ -512,7 +523,7 @@ export default function RelationshipSection() {
               ))}
             </defs>
 
-            <rect width={W} height={H} fill="url(#bgGrad)" />
+            <rect onClick={() => { setTouchPartner(null); setHoveredCountry(null) }} width={W} height={H} fill="url(#bgGrad)" />
 
             {/* Faint world map baseline to align nodes with real geography */}
             <g opacity={0.18} fill="#233548" stroke="#3a506c" strokeWidth={1}>
@@ -536,7 +547,7 @@ export default function RelationshipSection() {
             ))}
 
             {/* Relationship edges */}
-            {relationships.map((rel) => {
+            {[...relationships].sort((a, b) => Number(a === selectedTopRelationship) - Number(b === selectedTopRelationship)).map((rel) => {
               const a = getCountry(rel.from)
               const b = getCountry(rel.to)
               const style = REL_STYLES[rel.type]
@@ -552,14 +563,17 @@ export default function RelationshipSection() {
               const [cx, cy] = midpoint(a, b, 18)
               const d = `M ${a.x},${a.y} Q ${cx},${cy} ${b.x},${b.y}`
               return (
+                <g key={`${rel.from}-${rel.to}`}>
+                  {rel === selectedTopRelationship && (
+                    <path d={d} fill="none" stroke="#ffce59" strokeWidth={8} strokeOpacity={0.75} pointerEvents="none" />
+                  )}
                 <path
-                  key={`${rel.from}-${rel.to}`}
                   d={d}
                   fill="none"
                   stroke={style.color}
-                  strokeWidth={style.width}
+                  strokeWidth={rel === pair ? 4 : style.width}
                   strokeDasharray={style.dash}
-                  strokeOpacity={isActive ? (hovered === rel ? 1 : 0.5) : 0.08}
+                  strokeOpacity={rel === selectedTopRelationship || rel === pair ? 1 : isActive ? (hovered === rel ? 1 : 0.5) : 0.08}
                   strokeLinecap="round"
                   style={{
                     cursor: "pointer",
@@ -568,6 +582,7 @@ export default function RelationshipSection() {
                   onMouseEnter={() => setHovered(rel)}
                   onMouseLeave={() => setHovered(null)}
                 />
+                </g>
               )
             })}
 
@@ -586,14 +601,37 @@ export default function RelationshipSection() {
                 <g
                   key={c.id}
                   style={{ cursor: "pointer" }}
-                  onMouseEnter={() => setHoveredCountry(c.id)}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={c.name}
+                  aria-pressed={isSelected}
+                  aria-describedby={pair && partner?.id === c.id ? "relation-tip" : undefined}
+                  onMouseEnter={() => { setHovered(null); setHoveredCountry(c.id) }}
                   onMouseLeave={() => setHoveredCountry(null)}
-                  onClick={() =>
-                    setSelectedCountry((current) =>
-                      current === c.id ? null : c.id,
-                    )
-                  }
+                  onFocus={() => setHoveredCountry(c.id)}
+                  onBlur={() => setHoveredCountry(null)}
+                  onKeyDown={event => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault()
+                      toggleCountry(c.id)
+                    }
+                    if (event.key === "Escape") {
+                      setTouchPartner(null)
+                      setHoveredCountry(null)
+                    }
+                  }}
+                  onClick={event => {
+                    const touch = (event.nativeEvent as PointerEvent).pointerType === "touch"
+                    if (touch && selectedCountry && !isSelected && isActive && touchPartner !== c.id) {
+                      setTouchPartner(c.id)
+                    } else {
+                      toggleCountry(c.id)
+                    }
+                  }}
                 >
+                  {selectedTopRelationship && (isSelected || c.id === topPartner) && (
+                    <circle data-top-country={c.id} cx={c.x} cy={c.y} r={28} fill="#ffce591a" stroke="#ffce59" strokeWidth={3} />
+                  )}
                   <circle
                     cx={c.x}
                     cy={c.y}
@@ -639,15 +677,43 @@ export default function RelationshipSection() {
                       transition: "fill 0.2s",
                     }}
                   >
-                    {c.bloc === "G7" ? "G7" : c.bloc}
+                    {c.bloc}
                   </text>
+                  {c.id === topPartner && (
+                    <g transform={`translate(${c.x + 24},${c.y + (c.y < H / 2 ? 19 : -19)})`}>
+                      <rect x={-16} y={-10} width={32} height={20} rx={7} fill="#ffce59" stroke="#0a0e16" strokeWidth={2}/>
+                      <text textAnchor="middle" y={4.5} fill="#0a0e16" fontSize={13} fontWeight={800}>#1</text>
+                    </g>
+                  )}
                 </g>
               )
             })}
           </svg>
 
           {/* Tooltip overlay */}
-          {hovered && (
+          {pair && partner && (
+            <div id="relation-tip" role="tooltip" style={{
+              position: "absolute", pointerEvents: "none", zIndex: 2,
+              left: `clamp(8px, calc(${partner.x / W * 100}% - 128px), 100% - 264px)`,
+              [partner.y < H / 2 ? "top" : "bottom"]:
+                `calc(${Math.min(partner.y, H - partner.y) / H * 100}% + min(5vw, 42px))`,
+              width: "min(256px, calc(100% - 16px))", boxSizing: "border-box",
+              padding: "9px 12px", background: "#101b29", color: "#eef3fa",
+              border: "1px solid #60758c", borderRadius: 10, boxShadow: "0 6px 18px #0009",
+              fontSize: 12, lineHeight: 1.4,
+            }}>
+              <span aria-hidden="true" style={{
+                position: "absolute", left: `calc(${partner.x / W * 100}cqw - clamp(8px, ${partner.x / W * 100}cqw - 128px, 100cqw - 264px) - 6px)`,
+                [partner.y < H / 2 ? "top" : "bottom"]: -6,
+                width: 10, height: 10, background: "#101b29", border: "solid #60758c",
+                borderWidth: "1px 0 0 1px", transform: partner.y < H / 2 ? "rotate(45deg)" : "rotate(225deg)",
+              }}/>
+              <strong>{pair.from} ↔ {pair.to}</strong>
+              <div>Relation · <b style={{ color: REL_STYLES[pair.type].color }}>{pair.type}</b></div>
+              <div><span style={{ color: "#aec0d5" }}>Key Dimension · </span>{pair.label}</div>
+            </div>
+          )}
+          {hovered && !pair && !hoveredCountry && (
             <div
               style={{
                 position: "absolute",
@@ -768,70 +834,6 @@ export default function RelationshipSection() {
 
         {/* Relationship table */}
         <div style={{ marginTop: 40 }}>
-          {selectedCountry && selectedTopRelationship && (
-            <div
-              style={{
-                marginBottom: 20,
-                border: `1px solid ${REL_STYLES[selectedTopRelationship.type].color}66`,
-                background: `${REL_STYLES[selectedTopRelationship.type].color}10`,
-                borderRadius: 12,
-                padding: "16px 18px",
-              }}
-            >
-              <div
-                style={{
-                  marginBottom: 8,
-                  color: "#7a8899",
-                  fontFamily: "JetBrains Mono, monospace",
-                  fontSize: 11,
-                  letterSpacing: 1,
-                  textTransform: "uppercase",
-                }}
-              >
-                Top relationship for {selectedCountryName}
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 8,
-                  flexWrap: "wrap",
-                  marginBottom: 8,
-                }}
-              >
-                <span
-                  style={{
-                    fontWeight: 700,
-                    color: "#dde4ee",
-                    fontSize: 15,
-                  }}
-                >
-                  {selectedTopRelationship.from === selectedCountry
-                    ? selectedTopRelationship.to
-                    : selectedTopRelationship.from}
-                </span>
-                <span
-                  style={{
-                    fontFamily: "JetBrains Mono, monospace",
-                    fontSize: 11,
-                    color: REL_STYLES[selectedTopRelationship.type].color,
-                    background: `${REL_STYLES[selectedTopRelationship.type].color}20`,
-                    padding: "3px 8px",
-                    borderRadius: 4,
-                  }}
-                >
-                  {selectedTopRelationship.type.toUpperCase()}
-                </span>
-              </div>
-              <div style={{ color: "#dde4ee", fontSize: 14, fontWeight: 600, marginBottom: 4 }}>
-                {selectedTopRelationship.label}
-              </div>
-              <div style={{ color: "#7a8899", fontSize: 13, lineHeight: 1.6 }}>
-                {selectedTopRelationship.detail}
-              </div>
-            </div>
-          )}
-
           <h3
             style={{
               fontFamily: "Fraunces, serif",
