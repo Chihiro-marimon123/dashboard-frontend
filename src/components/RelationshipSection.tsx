@@ -239,9 +239,9 @@ const relationships: Relationship[] = [
     from: "ITA",
     to: "RUS",
     type: "hostile",
-    label: "NATO alignment vs. past ties",
+    label: "EU sanctions on Russia vs. earlier gas trade",
     detail:
-      "Italy historically close to Russia (ENI gas deals); now fully aligned with NATO sanctions",
+      "Italy previously bought natural gas from Russia. It implements European Union (EU) sanctions against Russia and supports Ukraine as a member of the North Atlantic Treaty Organization (NATO).",
   },
   {
     from: "JPN",
