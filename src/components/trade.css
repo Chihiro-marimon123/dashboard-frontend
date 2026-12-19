@@ -71,3 +71,24 @@
   .trade-impact dl>div:nth-child(n+3) {grid-column:1/-1}
   .trade-map-frame [role=status] {bottom:auto!important;top:10px}
 }
+
+.commodity-reader {
+  max-height: min(62vh, 720px);
+  max-height: min(62dvh, 720px);
+  margin-top: 12px;
+  padding: 0 12px 16px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  scrollbar-color: #dfa92a #182332;
+  border: 1px solid #263342;
+  border-radius: 9px;
+  background: #070b10;
+}
+.commodity-reader:focus-visible {outline: 2px solid #7dd3fc; outline-offset: 2px}
+/* Leave room for the open trade figures and both controls on wide screens. */
+@media (min-width: 970px) {
+  .trade-panel:has(> button[aria-expanded=true]) + .trade-panel .commodity-reader {
+    max-height: clamp(245px, 100dvh - 560px, 720px);
+  }
+}

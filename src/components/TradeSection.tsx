@@ -334,7 +334,8 @@ function getSudanCommodityDirection(entry: SudanCommodityChange) {
   return changes.reduce<number | null>((largest, change) => largest === null || Math.abs(change) > Math.abs(largest) ? change : largest, null);
 }
 
-function TradePanel({ label, enabled = true, children }: {
+function TradePanel({ label, enabled = true, scrollable = false, children }: {
+  scrollable?: boolean;
   label: string;
   enabled?: boolean;
   children: ReactNode;
@@ -367,7 +368,17 @@ function TradePanel({ label, enabled = true, children }: {
       <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
         {label}<span aria-hidden="true">{open ? "−" : "+"}</span>
       </button>
-      <div id={id} ref={panel} hidden={!open}>{open && children}</div>
+      <div
+        id={id}
+        ref={panel}
+        hidden={!open}
+        className={scrollable ? "commodity-reader" : undefined}
+        role={scrollable ? "region" : undefined}
+        aria-label={scrollable ? "Global commodity prices" : undefined}
+        tabIndex={scrollable ? 0 : undefined}
+      >
+        {open && children}
+      </div>
     </div>
   );
 }
@@ -637,8 +648,8 @@ export default function TradeSection() {
           </div>
         </TradePanel>
 
-        <TradePanel label="View global commodity price charts" enabled={commodityPriceMatches.length > 0 || (isSyriaConflict && crudeOilSince2010.length > 0)}>
-          <div style={{ marginTop: 48, borderTop: "1px solid #263342", paddingTop: 32 }}>
+        <TradePanel label="View global commodity price charts" scrollable={isUkraineGrainTrade} enabled={commodityPriceMatches.length > 0 || (isSyriaConflict && crudeOilSince2010.length > 0)}>
+          <div style={{ marginTop: isUkraineGrainTrade ? 0 : 48, borderTop: "1px solid #263342", paddingTop: isUkraineGrainTrade ? 16 : 32 }}>
             <div style={{ color: "#dfa92a", fontFamily: "JetBrains Mono, monospace", fontSize: 11, letterSpacing: 1, marginBottom: 8 }}>
               WORLD COMMODITY PRICE MOVEMENTS
             </div>
