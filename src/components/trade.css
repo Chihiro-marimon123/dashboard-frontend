@@ -40,3 +40,34 @@
   .show-price-dots .price-dot {animation-play-state:running}
 }
 @keyframes price-dot-in {from{opacity:0}to{opacity:1}}
+
+.trade-map-frame {
+  position:relative;isolation:isolate;overflow:hidden;container-type:inline-size;
+  display:grid;align-items:center;background:#070b10;border:1px solid #243448;border-radius:10px;
+}
+.trade-map-frame > svg {grid-area:1/1;justify-self:end;width:87%!important}
+.trade-impact {
+  grid-area:1/1;z-index:1;align-self:end;box-sizing:border-box;
+  width:23%;margin:102px 0 16px 14px;padding:15px;
+  border:1px solid #344458;border-radius:9px;background:#101a26f5;color:#dde4ee;
+  font:13px/1.45 Inter,sans-serif;
+}
+.trade-impact small,.trade-impact dt {font:10px/1.4 "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.7px;color:#9cadc0}
+.trade-impact small {color:#efbd54}
+.trade-impact h2 {font:600 24px/1.2 Fraunces,serif;margin:4px 0 10px}
+.trade-impact dl,.trade-impact dd {margin:0}
+.trade-impact dl {display:grid;gap:10px}
+.trade-impact dd {margin-top:2px}
+.trade-impact dl>div:nth-child(-n+2) dd {color:#ff938a;font:600 14px/1.4 "JetBrains Mono",monospace}
+.trade-impact dl>div:nth-child(2) dd {color:#ffb373}
+.trade-impact dl>div:last-child {border-top:1px solid #304054;padding-top:8px}
+.trade-map-frame [role=status] {z-index:2}
+@container (max-width: 870px) {
+  .trade-map-frame > svg {grid-area:2/1;width:100%!important}
+  .trade-map-frame .trade-key,.trade-map-frame .trade-route-key {position:static!important;margin:10px;grid-area:1/1;justify-self:start;max-width:44%!important}
+  .trade-map-frame .trade-route-key {justify-self:end}
+  .trade-impact {grid-area:3/1;width:auto;margin:10px}
+  .trade-impact dl {grid-template-columns:1fr 1fr}
+  .trade-impact dl>div:nth-child(n+3) {grid-column:1/-1}
+  .trade-map-frame [role=status] {bottom:auto!important;top:10px}
+}

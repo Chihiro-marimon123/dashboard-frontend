@@ -436,7 +436,17 @@ export default function TradeSection() {
           </div>
         </div>
 
-        <div style={{ position: "relative", borderRadius: 10, overflow: "hidden", border: "1px solid #1a2435" }}>
+        <div className="trade-map-frame">
+          <aside className="trade-impact" aria-label="Economic impact">
+            <small>{ordinal(conflict.rank)} largest economic loss</small>
+            <h2>{conflict.country}</h2>
+            <dl>
+              <div><dt>GDP change</dt><dd>{conflict.gdpDrop ?? "N/A"}</dd></div>
+              <div><dt>Total loss</dt><dd>{conflict.economicLoss ?? "N/A"}</dd></div>
+              <div><dt>Period</dt><dd>{conflict.period}</dd></div>
+              <div><dt>Root cause</dt><dd>{conflict.cause}</dd></div>
+            </dl>
+          </aside>
           <ComposableMap
             projection="geoNaturalEarth1"
             projectionConfig={{ scale: 155 }}
@@ -509,19 +519,19 @@ export default function TradeSection() {
             )}
           </ComposableMap>
           {isUkraineGrainTrade || isSyriaOilTrade || isVenezuelaOilTrade || isSudanCommodityTrade ? (
-            <div aria-label={isUkraineGrainTrade ? "Ukraine grain export change legend" : isSyriaOilTrade ? "Syria oil trade change legend" : isVenezuelaOilTrade ? "Venezuela oil trade change legend" : "Sudan gold sesame trade change legend"} style={{ position: "absolute", left: 12, top: 12, display: "grid", gap: 6, background: "rgba(7,11,16,0.94)", border: "1px solid #1a2435", borderRadius: 6, padding: "9px 11px", color: "#c5ced8", fontSize: 10, maxWidth: "min(235px, 60%)" }}>
+            <div className="trade-key" aria-label={isUkraineGrainTrade ? "Ukraine grain export change legend" : isSyriaOilTrade ? "Syria oil trade change legend" : isVenezuelaOilTrade ? "Venezuela oil trade change legend" : "Sudan gold sesame trade change legend"} style={{ position: "absolute", left: 12, top: 12, display: "grid", gap: 6, background: "rgba(7,11,16,0.94)", border: "1px solid #1a2435", borderRadius: 6, padding: "9px 11px", color: "#c5ced8", fontSize: 10, maxWidth: "min(235px, 60%)" }}>
               <div style={{ color: "#dde4ee", fontFamily: "JetBrains Mono, monospace", fontSize: 10 }}>{isUkraineGrainTrade ? "UKRAINE · WHEAT + CORN" : isSyriaOilTrade ? "SYRIA · CRUDE + PETROLEUM" : isVenezuelaOilTrade ? "VENEZUELA · CRUDE + PETROLEUM" : "SUDAN · GOLD + SESAME"}</div>
               <div style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 9, height: 9, borderRadius: 2, background: "#26885a" }} />Trade value up ≥10%: {isUkraineGrainTrade ? increasedUkraineCountries : isSyriaOilTrade ? increasedSyriaOilCountries : isVenezuelaOilTrade ? increasedVenezuelaOilCountries : increasedSudanCommodityCountries}</div>
               <div style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 9, height: 9, borderRadius: 2, background: "#9c3e3e" }} />Trade value down ≥10%: {isUkraineGrainTrade ? decreasedUkraineCountries : isSyriaOilTrade ? decreasedSyriaOilCountries : isVenezuelaOilTrade ? decreasedVenezuelaOilCountries : decreasedSudanCommodityCountries}</div>
             </div>
           ) : (
-            <div style={{ position: "absolute", left: 16, top: 16, display: "flex", alignItems: "center", gap: 8, background: "rgba(7,11,16,0.88)", border: "1px solid #1a2435", borderRadius: 6, padding: "8px 12px" }}>
+            <div className="trade-key" style={{ position: "absolute", left: 16, top: 16, display: "flex", alignItems: "center", gap: 8, background: "rgba(7,11,16,0.88)", border: "1px solid #1a2435", borderRadius: 6, padding: "8px 12px" }}>
               <span style={{ width: 10, height: 10, borderRadius: 2, background: "#dfa92a" }} />
               <span style={{ fontSize: 12, color: "#dde4ee" }}>{conflict.country}</span>
             </div>
           )}
           {tradeRoute && (
-            <div style={{ position: "absolute", right: 16, top: 16, maxWidth: "min(360px, 58%)", background: "rgba(7,11,16,0.9)", border: "1px solid #76612e", borderRadius: 6, padding: "10px 12px" }}>
+            <div className="trade-route-key" style={{ position: "absolute", right: "25%", bottom: 12, maxWidth: "30%", background: "rgba(7,11,16,0.9)", border: "1px solid #76612e", borderRadius: 6, padding: "10px 12px" }}>
               <div style={{ color: "#f0c75e", fontSize: 11, fontFamily: "JetBrains Mono, monospace", marginBottom: 5 }}>{tradeRoute.commodity}</div>
               <div style={{ color: "#dde4ee", fontSize: 12 }}>{tradeRoute.origin} → {tradeRoute.destination}</div>
               <div style={{ color: "#b0b8c8", fontSize: 11, marginTop: 5 }}>
@@ -592,49 +602,6 @@ export default function TradeSection() {
             Because Sudan does not report comparable exports for these years, values use each partner's mirror-reported imports from Sudan. The comparison is 2022 vs 2024; a country is highlighted when HS 7108 gold or HS 120740 sesame seeds changes by at least 10%. Missing reports are not treated as zero. Map color follows the qualifying product with the largest absolute change; hover for each product's reported values. Values are current US dollars, not Sudan-reported FOB exports. Source: <a href="https://comtradeplus.un.org/en/trade-statistics?cmd=01#result" target="_blank" rel="noreferrer" style={{ color: "#aab6c5" }}>UN Comtrade Plus</a>, mirror imports from Sudan, HS 7108 and 120740.
           </div>
         )}
-
-        <div style={{
-          background: "#111922",
-          border: "1px solid #1a2435",
-          borderRadius: 10,
-          padding: "24px 28px",
-          marginTop: 20,
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))",
-          gap: 24,
-        }}>
-          <div style={{ gridColumn: "1 / -1" }}>
-            <div style={{ fontSize: 11, color: "#dfa92a", fontFamily: "JetBrains Mono, monospace", letterSpacing: 1, marginBottom: 8 }}>
-              {ordinal(conflict.rank).toUpperCase()} LARGEST ECONOMIC LOSS
-            </div>
-            <div style={{ fontFamily: "Fraunces, serif", fontSize: 26, fontWeight: 600, color: "#dde4ee" }}>
-              {conflict.name}
-              <span style={{ marginLeft: 12, fontSize: 14, color: "#7a8899", fontFamily: "Inter, sans-serif", fontWeight: 400 }}>
-                {conflict.country}
-              </span>
-            </div>
-          </div>
-          <div>
-            <div style={{ fontSize: 11, color: "#7a8899", textTransform: "uppercase", letterSpacing: 1, marginBottom: 6 }}>GDP Drop</div>
-            <div style={{ fontFamily: "JetBrains Mono, monospace", fontSize: 20, fontWeight: "bold", color: "#e04040" }}>
-              {conflict.gdpDrop ?? "N/A"}
-            </div>
-          </div>
-          <div>
-            <div style={{ fontSize: 11, color: "#7a8899", textTransform: "uppercase", letterSpacing: 1, marginBottom: 6 }}>Total Loss</div>
-            <div style={{ fontFamily: "JetBrains Mono, monospace", fontSize: 20, fontWeight: "bold", color: "#e07b42" }}>
-              {conflict.economicLoss ?? "N/A"}
-            </div>
-          </div>
-          <div>
-            <div style={{ fontSize: 11, color: "#7a8899", textTransform: "uppercase", letterSpacing: 1, marginBottom: 6 }}>Period</div>
-            <div style={{ fontFamily: "JetBrains Mono, monospace", fontSize: 14, color: "#b0b8c8" }}>{conflict.period}</div>
-          </div>
-          <div style={{ gridColumn: "1 / -1", borderTop: "1px solid #1a2435", paddingTop: 16 }}>
-            <div style={{ fontSize: 11, color: "#7a8899", textTransform: "uppercase", letterSpacing: 1, marginBottom: 6 }}>Root Cause</div>
-            <div style={{ fontSize: 14, color: "#b0b8c8", lineHeight: 1.6 }}>{conflict.cause}</div>
-          </div>
-        </div>
 
         <TradePanel label="Check trade value trends">
           <div style={{ marginTop: 20, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 275px), 1fr))", gap: 12 }}>
