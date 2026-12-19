@@ -1026,7 +1026,7 @@ function CountryRelationships() {
           <div style={{ marginTop: 16, color: "#dde4ee", fontSize: 14, lineHeight: 1.7 }}>
             {activeCountry === "China" && <ChinaSources />}
             {activeCountry === "Russia" && <RussiaSources />}
-            {(activeCountry === "Italy" || activeCountry === "Germany") && <EuropeanSources country={activeCountry} />}
+            {(activeCountry === "Italy" || activeCountry === "Germany" || activeCountry === "France") && <EuropeanSources country={activeCountry} />}
             <div>{activeDescription[0]}</div>
             <div style={{ color: "#7a8899" }}>{activeDescription[1]}</div>
           </div>
@@ -1056,7 +1056,7 @@ function CountryRelationships() {
           />
           {activeCountry === "China" && <ChinaSources fullscreen />}
           {activeCountry === "Russia" && <RussiaSources fullscreen />}
-          {(activeCountry === "Italy" || activeCountry === "Germany") && <EuropeanSources country={activeCountry} fullscreen />}
+          {(activeCountry === "Italy" || activeCountry === "Germany" || activeCountry === "France") && <EuropeanSources country={activeCountry} fullscreen />}
           <div
             ref={miniMapRef}
             onClick={(event) => event.stopPropagation()}

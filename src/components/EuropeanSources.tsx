@@ -10,11 +10,13 @@ const bilateralNews = [
   ["OSW · German–Italian consultations", "https://www.osw.waw.pl/en/publikacje/analyses/2026-01-27/a-reserve-tandem-german-italian-intergovernmental-consultations"],
 ] as const;
 
-const Italy = [
-  ["France", [
+const francoItalianOfficial = [
     ["Élysée · Joint statement, June 25, 2026", "https://www.elysee.fr/en/emmanuel-macron/2026/06/25/franco-italian-joint-statement"],
     ["Élysée · 36th Franco-Italian summit (French)", "https://www.elysee.fr/emmanuel-macron/2026/06/25/36e-sommet-franco-italien"],
-  ], []],
+  ] as const;
+
+const Italy = [
+  ["France", francoItalianOfficial, []],
   ["China", [
     ["Italian Foreign Ministry · China strategy, April 2026", "https://www.esteri.it/en/sala_stampa/archivionotizie/interviste/2026/04/stabilita-globale-ed-export-la-strategia-italiana-nelle-relazioni-con-la-cina-china-daily/"],
     ["Italian Foreign Ministry · Tajani meets Li Xi", "https://www.esteri.it/en/sala_stampa/archivionotizie/comunicati/2024/10/il-ministro-tajani-incontra-li-xi-membro-dellufficio-politico-del-pc-cinese/"],
@@ -45,13 +47,15 @@ const Italy = [
   ]],
 ] as const;
 
-const Germany = [
-  ["France", [], [
+const francoGermanNews = [
     ["Euronews · Why FCAS failed", "https://www.euronews.com/2026/06/09/why-the-franco-german-fcas-fighter-jet-project-has-failed"],
     ["Euronews · July 17 defence talks", "https://www.euronews.com/2026/07/17/merz-hosts-macron-in-cologne-for-key-defence-talks-one-month-after-fcas-initiative-collaps"],
     ["Defense News · Nuclear deterrence offer", "https://www.defensenews.com/global/europe/2026/07/22/backed-by-france-macron-sees-germany-as-nuclear-deterrence-vanguard-in-europe/"],
     ["Ifri · France–Germany relations", "https://www.ifri.org/en/regions/europe/germany/france-germany-relations?page=0"],
-  ]],
+  ] as const;
+
+const Germany = [
+  ["France", [], francoGermanNews],
   ["Russia", [], [
     ["OSW · Merz’s Russia policy", "https://www.osw.waw.pl/en/publikacje/osw-commentary/2026-05-13/a-new-ostpolitik-ukraine-a-priority-merz-government"],
     ["Il Foglio · Taurus missile deliveries", "https://www.ilfoglio.it/en/world/2026/08/26/news/merz-puts-the-brakes-on-taurus-deliveries-to-ukraine-whilst-london-and-paris-step-up-missile-production--405590"],
@@ -80,10 +84,53 @@ const Germany = [
   ]],
 ] as const;
 
+const France = [
+  ["Italy", francoItalianOfficial, [
+    ["Il Sole 24 Ore · Antibes summit", "https://en.ilsole24ore.com/art/today-meloni-macron-lebanon-defence-and-energy-agreements-AIerRVrD"],
+    ["Le Petit Journal · Seven bilateral agreements", "https://lepetitjournal.com/milan/actualites/france-italie-affichent-alignement-geopolitique-36e-sommet-bilateral-447449"],
+  ]],
+  ["United States", [
+    ["Élysée · Dinner with Trump at Versailles, June 17, 2026", "https://www.elysee.fr/emmanuel-macron/2026/06/17/diner-avec-donald-trump-president-des-etats-unis-damerique-au-chateau-de-versailles"],
+  ], [
+    ["Al Jazeera · Macron on US threats over Greenland", "https://www.aljazeera.com/news/2026/2/10/macron-warns-us-trade-threats-and-intimidation-towards-eu-are-not-over"],
+    ["Washington Examiner · G7 meeting", "https://www.washingtonexaminer.com/?p=4607654"],
+    ["Asharq Al-Awsat · Threat of wine tariffs", "https://english.aawsat.com/node/5231624"],
+    ["Middle East Eye · France and the Iran war", "https://www.middleeasteye.net/news/caught-unawares-france-put-test-us-israeli-war-middle-east"],
+  ]],
+  ["United Kingdom", [
+    ["UK Ministry of Defence · First joint nuclear exercise, Oct 23, 2026", "https://www.gov.uk/government/news/uk-france-deepen-nuclear-defence-ties-in-first-joint-exercise"],
+    ["Lancaster House 2.0 declaration via GlobalSecurity.org", "https://www.globalsecurity.org/wmd/library/news/uk/2025/uk-250710-ukgov01.htm"],
+    ["Élysée · UK–France summit declaration on nuclear coordination", "https://www.elysee.fr/en/emmanuel-macron/2025/07/14/joint-declaration-of-the-37th-uk-france-summit"],
+    ["UK minister’s parliamentary statement via Parallel Parliament, Jan 2026", "https://parallelparliament.co.uk/debate/2026-01-14/commons/westminster-hall/uk-france-relations"],
+  ], []],
+  ["Russia", [], [
+    ["AP via CP24 · Boarding of the tanker Tagor", "https://www.cp24.com/news/world/2026/06/01/macron-says-french-navy-backed-by-the-uk-intercepted-a-sanctioned-tanker-from-russia/"],
+    ["Kyiv Independent · French interceptions since September 2025", "https://kyivindependent.com/french-navy-intercepts-sanctioned-russian-shadow-fleet-tanker-in-atlantic-macron-says/"],
+    ["Channels TV · Macron on sanctions", "https://www.channelstv.com/2026/03/13/macron-pledges-no-respite-for-russia-despite-mideast-war/"],
+  ]],
+  ["China", [], [
+    ["AP via AOL · Xi–Macron meeting", "https://www.aol.com/articles/chinas-xi-frances-macron-pledge-064320602.html"],
+    ["Reuters via Dawn · Cognac and electric vehicle tariffs", "https://www.dawn.com/news/1959143"],
+    ["CEPA · Macron’s China diplomacy", "https://cepa.org/article/macron-pandas-and-ping-pong/"],
+  ]],
+  ["Germany", [], francoGermanNews],
+] as const;
+
+const profiles = { Italy, Germany, France };
+const governments = { Italy: "Italian", Germany: "German", France: "French" };
+
 export default function EuropeanSources({ country, fullscreen = false }: {
-  country: "Italy" | "Germany";
+  country: keyof typeof profiles;
   fullscreen?: boolean;
 }) {
-  return <ProfileSources key={country} sources={country === "Italy" ? Italy : Germany}
-    government={country === "Italy" ? "Italian" : "German"} fullscreen={fullscreen} />;
+  return (
+    <ProfileSources key={country} sources={profiles[country]} government={governments[country]} fullscreen={fullscreen}>
+      {country === "France" && (
+        <>
+          <p>News reports provide the “5+ tankers” estimate. It is not an official French tally. The Russia summary also draws on Macron’s posts quoted in those reports.</p>
+          <p style={{ marginTop: 10 }}>The diagram uses “ally” for the US and leaves out the historical shorthand “oldest ally.” The US and China summaries reflect how each side described its relationship with France. Both relationships shifted considerably in 2026.</p>
+        </>
+      )}
+    </ProfileSources>
+  );
 }

@@ -27,7 +27,7 @@ export default function ProfileSources({ sources, fullscreen, children, governme
         {sources.map(([country, official, news]) => (
           <section key={country} style={{ borderTop: "1px solid #304258", marginTop: 16, paddingTop: 12 }}>
             <h4 style={{ fontSize: 16, fontWeight: 600 }}>{country}</h4>
-            {official.length === 0 && <p>This summary relies on news and analysis. No {government ? government + " " : ""}government sources were identified in the search.</p>}
+            {official.length === 0 && <p>This summary relies on news and analysis. {government === "French" && country === "China" ? null : <>No {government ? government + " " : ""}government sources were identified in the search.</>}</p>}
             {[official, news].map((links, index) => links.length > 0 && (
               <div key={index} style={{ marginTop: 8 }}>
                 <strong>{index === 0 ? "Official sources" : "News and analysis"}</strong>
