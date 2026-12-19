@@ -372,6 +372,7 @@ export default function TradeSection() {
   const [hoveredSudanCommodityCountry, setHoveredSudanCommodityCountry] = useState<SudanCommodityChange | null>(null);
   const conflict = conflictsByEconomicLoss[selectedConflict];
   const trade = conflictTradeData.find((entry) => entry.rank === conflict.rank);
+  const selectedCountryId = trade ? String(Number(trade.countryId)) : undefined;
   const tradeRoute = conflictTradeRoutes.find((route) => route.rank === conflict.rank);
   const isUkraineGrainTrade = conflict.name === "Russia-Ukraine War";
   const isSyriaOilTrade = conflict.name === "Syrian Civil War";
@@ -482,7 +483,7 @@ export default function TradeSection() {
             <Geographies geography={GEO_URL}>
               {({ geographies }) => geographies.map((geo) => {
                 const countryId = String(Number(geo.id));
-                const isSelected = countryId === trade?.countryId;
+                const isSelected = countryId === selectedCountryId;
                 const commodityChange = isUkraineGrainTrade ? UKRAINE_CHANGE_BY_COUNTRY.get(countryId) : undefined;
                 const syriaOilChange = isSyriaOilTrade ? SYRIA_OIL_CHANGE_BY_COUNTRY.get(countryId) : undefined;
                 const venezuelaOilChange = isVenezuelaOilTrade ? VENEZUELA_OIL_CHANGE_BY_COUNTRY.get(countryId) : undefined;
