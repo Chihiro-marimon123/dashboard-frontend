@@ -396,22 +396,22 @@ export const conflictsByEconomicLoss: ConflictRecord[] = [
 // World Bank merchandise exports/imports, current US$ billions.
 // The three snapshots are the year before onset, the year after onset, and the latest year available.
 export const conflictTradeData: ConflictTradeData[] = [
-  { rank: 1, countryId: "804", before: { year: 2021, exports: 68.073, imports: 72.843 }, after: { year: 2023, exports: 37.585, imports: 63.765 }, latest: { year: 2025, exports: 40.368, imports: 83.573 } },
-  { rank: 2, countryId: "760", before: { year: 2010, exports: 12.796, imports: 17.562 }, after: { year: 2012, exports: 3.059, imports: 12.583 }, latest: { year: 2022, exports: 3.385, imports: 5.027 } },
-  { rank: 3, countryId: "862", before: { year: 2012, exports: 97.340, imports: 51.331 }, after: { year: 2014, exports: 74.714, imports: 43.169 }, latest: { year: 2025, exports: 8.600, imports: 13.805 } },
+  { rank: 1, countryId: "804", before: { year: 2021, exports: 68.073, imports: 72.843 }, after: { year: 2023, exports: 37.585, imports: 63.765 }, latest: { year: 2025, exports: 40.368, imports: 83.575 } },
+  { rank: 2, countryId: "760", before: { year: 2010, exports: 12.796, imports: 17.562 }, after: { year: 2012, exports: 3.059, imports: 12.583 }, latest: { year: 2025, exports: 2.225, imports: 8.460 } },
+  { rank: 3, countryId: "862", before: { year: 2012, exports: 97.340, imports: 51.331 }, after: { year: 2014, exports: 74.714, imports: 43.169 }, latest: { year: 2025, exports: 8.625, imports: 13.650 } },
   { rank: 4, countryId: "275", before: { year: 2022, exports: null, imports: null }, after: { year: 2024, exports: null, imports: null }, latest: { year: 2025, exports: null, imports: null } },
-  { rank: 5, countryId: "729", before: { year: 2022, exports: 4.357, imports: 11.095 }, after: { year: 2024, exports: 3.134, imports: 4.911 }, latest: { year: 2025, exports: 2.800, imports: 6.200 } },
-  { rank: 6, countryId: "434", before: { year: 2010, exports: 48.745, imports: 26.324 }, after: { year: 2012, exports: 59.944, imports: 21.595 }, latest: { year: 2025, exports: 30.085, imports: 19.312 } },
-  { rank: 7, countryId: "887", before: { year: 2014, exports: 2.417, imports: 12.042 }, after: { year: 2016, exports: 0.411, imports: 3.059 }, latest: { year: 2025, exports: 0.196, imports: 4.649 } },
-  { rank: 8, countryId: "004", before: { year: 2000, exports: 0.137, imports: 1.176 }, after: { year: 2002, exports: 0.100, imports: 2.452 }, latest: { year: 2025, exports: 0.926, imports: 3.606 } },
-  { rank: 9, countryId: "422", before: { year: 2018, exports: 3.830, imports: 20.396 }, after: { year: 2020, exports: 4.085, imports: 11.355 }, latest: { year: 2025, exports: 4.598, imports: 21.672 } },
-  { rank: 10, countryId: "104", before: { year: 2020, exports: 16.692, imports: 17.947 }, after: { year: 2022, exports: 17.085, imports: 17.403 }, latest: { year: 2025, exports: 15.298, imports: 14.331 } },
+  { rank: 5, countryId: "729", before: { year: 2022, exports: 4.357, imports: 11.095 }, after: { year: 2024, exports: 3.134, imports: 4.911 }, latest: { year: 2025, exports: 2.639, imports: 6.496 } },
+  { rank: 6, countryId: "434", before: { year: 2010, exports: 48.745, imports: 26.324 }, after: { year: 2012, exports: 59.944, imports: 21.595 }, latest: { year: 2025, exports: 29.003, imports: 19.040 } },
+  { rank: 7, countryId: "887", before: { year: 2014, exports: 2.417, imports: 12.042 }, after: { year: 2016, exports: 0.411, imports: 3.059 }, latest: { year: 2025, exports: 0.528, imports: 4.256 } },
+  { rank: 8, countryId: "004", before: { year: 2000, exports: 0.137, imports: 1.176 }, after: { year: 2002, exports: 0.100, imports: 2.452 }, latest: { year: 2025, exports: 0.699, imports: 3.381 } },
+  { rank: 9, countryId: "422", before: { year: 2018, exports: 3.830, imports: 20.396 }, after: { year: 2020, exports: 4.085, imports: 11.355 }, latest: { year: 2025, exports: 4.670, imports: 21.672 } },
+  { rank: 10, countryId: "104", before: { year: 2020, exports: 16.692, imports: 17.947 }, after: { year: 2022, exports: 17.085, imports: 17.403 }, latest: { year: 2025, exports: 15.322, imports: 14.296 } },
 ];
 
 // Verified bilateral changes from UN Comtrade annual HS records.
 export const conflictTradeRoutes: ConflictTradeRoute[] = [
-  { rank: 1, commodity: "Wheat and meslin", origin: "Ukraine", destination: "Türkiye", originCoords: [30.5, 50.5], destinationCoords: [32.9, 39.9], beforeYear: 2021, beforeValueUsd: 384667531.98, afterYear: 2023, afterValueUsd: 447235000 },
-  { rank: 10, commodity: "Natural gas", origin: "Myanmar", destination: "Thailand", originCoords: [96.1, 19.7], destinationCoords: [100.99, 15.87], beforeYear: 2020, beforeValueUsd: 1817970000, afterYear: 2022, afterValueUsd: 2466270000 },
+  { rank: 1, commodity: "Wheat and meslin", origin: "Ukraine", destination: "Türkiye", originCoords: [30.5, 50.5], destinationCoords: [32.9, 39.9], beforeYear: 2021, beforeValueUsd: 384667531.98, afterYear: 2023, afterValueUsd: 447241597.29 },
+  { rank: 10, commodity: "Natural gas (HS 271121)", origin: "Myanmar", destination: "Thailand", originCoords: [96.1, 19.7], destinationCoords: [100.99, 15.87], beforeYear: 2020, beforeValueUsd: 1817971890.631, afterYear: 2022, afterValueUsd: 2466267959.858 },
 ];
 
 const countryProfiles: UnstableCountry[] = [

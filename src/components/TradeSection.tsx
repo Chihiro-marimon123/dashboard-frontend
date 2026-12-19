@@ -274,7 +274,7 @@ function getRouteGeometry(route: ConflictTradeRoute) {
 }
 
 function formatTradeValue(value: number | null) {
-  return value === null ? "Data unavailable" : `$${value.toFixed(1)}B`;
+  return value === null ? "Data unavailable" : `$${value.toFixed(3)}B`;
 }
 
 function formatRouteValue(value: number) {
@@ -286,15 +286,12 @@ function formatRouteValue(value: number) {
 const UKRAINE_CHANGE_BY_COUNTRY = new Map(
   UKRAINE_COMMODITY_CHANGES.map((entry) => [entry.countryId, entry]),
 );
-const UKRAINE_PARTNERS_WITHOUT_MAP_SHAPE = new Set(["344"]);
 const SYRIA_OIL_CHANGE_BY_COUNTRY = new Map(
   SYRIA_OIL_TRADE_CHANGES.map((entry) => [entry.countryId, entry]),
 );
-const SYRIA_OIL_PARTNERS_WITHOUT_MAP_SHAPE = new Set(["48"]);
 const VENEZUELA_OIL_CHANGE_BY_COUNTRY = new Map(
   VENEZUELA_OIL_TRADE_CHANGES.map((entry) => [entry.countryId, entry]),
 );
-const VENEZUELA_OIL_PARTNERS_WITHOUT_MAP_SHAPE = new Set(["533", "60", "308", "670", "702"]);
 const SUDAN_COMMODITY_CHANGE_BY_COUNTRY = new Map(
   SUDAN_COMMODITY_CHANGES.map((entry) => [entry.countryId, entry]),
 );
@@ -307,30 +304,33 @@ function formatCommodityExport(value: number | null) {
 }
 
 function formatCommodityChange(value: number | null) {
-  if (value === null) return "No 2021 export";
+  if (value === null) return "N/A";
   return `${value > 0 ? "+" : ""}${value.toFixed(1)}%`;
 }
 
 function getCombinedUkraineChange(entry: UkraineCommodityChange) {
-  const wheatBefore = entry.wheatBefore;
-  const wheatAfter = entry.wheatAfter;
-  const cornBefore = entry.cornBefore;
-  const cornAfter = entry.cornAfter;
-  const before = wheatBefore + cornBefore;
-  const after = wheatAfter + cornAfter;
-  if (before === 0) return null;
-  return ((after - before) / before) * 100;
+  let before = 0;
+  let after = 0;
+  for (const [start, end] of [
+    [entry.wheatBefore, entry.wheatAfter],
+    [entry.cornBefore, entry.cornAfter],
+  ]) {
+    if (start === null || end === null) continue;
+    before += start;
+    after += end;
+  }
+  return getTradeChange(before, after);
 }
 
-function getSyriaOilChange(before: number | null, after: number | null) {
+function getTradeChange(before: number | null, after: number | null) {
   if (before === null || after === null || before === 0) return null;
   return ((after - before) / before) * 100;
 }
 
 function getSyriaOilDirection(entry: SyriaOilTradeChange) {
   const changes = [
-    getSyriaOilChange(entry.crudeBefore, entry.crudeAfter),
-    getSyriaOilChange(entry.petroleumBefore, entry.petroleumAfter),
+    getTradeChange(entry.crudeBefore, entry.crudeAfter),
+    getTradeChange(entry.petroleumBefore, entry.petroleumAfter),
   ].filter((change): change is number => change !== null && Math.abs(change) >= 10);
   return {
     increase: changes.some((change) => change >= 10),
@@ -345,21 +345,16 @@ function formatSyriaOilChange(value: number | null) {
 
 function getVenezuelaOilDirection(entry: VenezuelaOilTradeChange) {
   const changes = [
-    getSyriaOilChange(entry.crudeBefore, entry.crudeAfter),
-    getSyriaOilChange(entry.petroleumBefore, entry.petroleumAfter),
+    getTradeChange(entry.crudeBefore, entry.crudeAfter),
+    getTradeChange(entry.petroleumBefore, entry.petroleumAfter),
   ].filter((change): change is number => change !== null && Math.abs(change) >= 10);
   return changes.reduce<number | null>((largest, change) => largest === null || Math.abs(change) > Math.abs(largest) ? change : largest, null);
 }
 
-function getSudanCommodityChange(before: number | null, after: number | null) {
-  if (before === null || after === null || before === 0) return null;
-  return ((after - before) / before) * 100;
-}
-
 function getSudanCommodityDirection(entry: SudanCommodityChange) {
   const changes = [
-    getSudanCommodityChange(entry.goldBefore, entry.goldAfter),
-    getSudanCommodityChange(entry.sesameBefore, entry.sesameAfter),
+    getTradeChange(entry.goldBefore, entry.goldAfter),
+    getTradeChange(entry.sesameBefore, entry.sesameAfter),
   ].filter((change): change is number => change !== null && Math.abs(change) >= 10);
   return changes.reduce<number | null>((largest, change) => largest === null || Math.abs(change) > Math.abs(largest) ? change : largest, null);
 }
@@ -379,23 +374,20 @@ export default function TradeSection() {
   const isVenezuelaOilTrade = conflict.name === "Venezuelan Political Crisis";
   const isSudanCommodityTrade = conflict.name === "Sudan Civil War";
   const affectedUkraineCountries = UKRAINE_COMMODITY_CHANGES.filter((entry) => {
-    if (UKRAINE_PARTNERS_WITHOUT_MAP_SHAPE.has(entry.countryId)) return false;
     const change = getCombinedUkraineChange(entry);
     return change !== null && Math.abs(change) >= 10;
   });
   const increasedUkraineCountries = affectedUkraineCountries.filter((entry) => (getCombinedUkraineChange(entry) ?? 0) >= 10).length;
   const decreasedUkraineCountries = affectedUkraineCountries.filter((entry) => (getCombinedUkraineChange(entry) ?? 0) <= -10).length;
   const affectedSyriaOilCountries = SYRIA_OIL_TRADE_CHANGES.filter((entry) => {
-    if (SYRIA_OIL_PARTNERS_WITHOUT_MAP_SHAPE.has(entry.countryId)) return false;
     const direction = getSyriaOilDirection(entry);
     return direction.increase || direction.decrease;
   });
   const increasedSyriaOilCountries = affectedSyriaOilCountries.filter((entry) => getSyriaOilDirection(entry).increase && !getSyriaOilDirection(entry).decrease).length;
   const decreasedSyriaOilCountries = affectedSyriaOilCountries.filter((entry) => getSyriaOilDirection(entry).decrease && !getSyriaOilDirection(entry).increase).length;
   const affectedVenezuelaOilCountries = VENEZUELA_OIL_TRADE_CHANGES.filter((entry) => getVenezuelaOilDirection(entry) !== null);
-  const mappedVenezuelaOilCountries = affectedVenezuelaOilCountries.filter((entry) => !VENEZUELA_OIL_PARTNERS_WITHOUT_MAP_SHAPE.has(entry.countryId));
-  const increasedVenezuelaOilCountries = mappedVenezuelaOilCountries.filter((entry) => (getVenezuelaOilDirection(entry) ?? 0) >= 10).length;
-  const decreasedVenezuelaOilCountries = mappedVenezuelaOilCountries.filter((entry) => (getVenezuelaOilDirection(entry) ?? 0) <= -10).length;
+  const increasedVenezuelaOilCountries = affectedVenezuelaOilCountries.filter((entry) => (getVenezuelaOilDirection(entry) ?? 0) >= 10).length;
+  const decreasedVenezuelaOilCountries = affectedVenezuelaOilCountries.filter((entry) => (getVenezuelaOilDirection(entry) ?? 0) <= -10).length;
   const affectedSudanCommodityCountries = SUDAN_COMMODITY_CHANGES.filter((entry) => getSudanCommodityDirection(entry) !== null);
   const increasedSudanCommodityCountries = affectedSudanCommodityCountries.filter((entry) => (getSudanCommodityDirection(entry) ?? 0) >= 10).length;
   const decreasedSudanCommodityCountries = affectedSudanCommodityCountries.filter((entry) => (getSudanCommodityDirection(entry) ?? 0) <= -10).length;
@@ -547,8 +539,8 @@ export default function TradeSection() {
           {isUkraineGrainTrade || isSyriaOilTrade || isVenezuelaOilTrade || isSudanCommodityTrade ? (
             <div aria-label={isUkraineGrainTrade ? "Ukraine grain export change legend" : isSyriaOilTrade ? "Syria oil trade change legend" : isVenezuelaOilTrade ? "Venezuela oil trade change legend" : "Sudan gold sesame trade change legend"} style={{ position: "absolute", left: 12, top: 12, display: "grid", gap: 6, background: "rgba(7,11,16,0.94)", border: "1px solid #1a2435", borderRadius: 6, padding: "9px 11px", color: "#c5ced8", fontSize: 10, maxWidth: "min(235px, 60%)" }}>
               <div style={{ color: "#dde4ee", fontFamily: "JetBrains Mono, monospace", fontSize: 10 }}>{isUkraineGrainTrade ? "UKRAINE · WHEAT + CORN" : isSyriaOilTrade ? "SYRIA · CRUDE + PETROLEUM" : isVenezuelaOilTrade ? "VENEZUELA · CRUDE + PETROLEUM" : "SUDAN · GOLD + SESAME"}</div>
-              <div style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 9, height: 9, borderRadius: 2, background: "#26885a" }} />Exports up ≥10%: {isUkraineGrainTrade ? increasedUkraineCountries : isSyriaOilTrade ? increasedSyriaOilCountries : isVenezuelaOilTrade ? increasedVenezuelaOilCountries : increasedSudanCommodityCountries}</div>
-              <div style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 9, height: 9, borderRadius: 2, background: "#9c3e3e" }} />Exports down ≥10%: {isUkraineGrainTrade ? decreasedUkraineCountries : isSyriaOilTrade ? decreasedSyriaOilCountries : isVenezuelaOilTrade ? decreasedVenezuelaOilCountries : decreasedSudanCommodityCountries}</div>
+              <div style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 9, height: 9, borderRadius: 2, background: "#26885a" }} />Trade value up ≥10%: {isUkraineGrainTrade ? increasedUkraineCountries : isSyriaOilTrade ? increasedSyriaOilCountries : isVenezuelaOilTrade ? increasedVenezuelaOilCountries : increasedSudanCommodityCountries}</div>
+              <div style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 9, height: 9, borderRadius: 2, background: "#9c3e3e" }} />Trade value down ≥10%: {isUkraineGrainTrade ? decreasedUkraineCountries : isSyriaOilTrade ? decreasedSyriaOilCountries : isVenezuelaOilTrade ? decreasedVenezuelaOilCountries : decreasedSudanCommodityCountries}</div>
             </div>
           ) : (
             <div style={{ position: "absolute", left: 16, top: 16, display: "flex", alignItems: "center", gap: 8, background: "rgba(7,11,16,0.88)", border: "1px solid #1a2435", borderRadius: 6, padding: "8px 12px" }}>
@@ -570,8 +562,8 @@ export default function TradeSection() {
               <div style={{ color: "#dde4ee", fontSize: 12, fontWeight: 600, marginBottom: 8 }}>{hoveredCommodityCountry.countryName}</div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr auto auto", gap: "5px 10px", alignItems: "baseline", fontSize: 10, color: "#9aa6b5" }}>
                 <span>Commodity</span><span>2021</span><span>2023 · change</span>
-                <span>Wheat</span><span style={{ color: "#c5ced8" }}>{formatCommodityExport(hoveredCommodityCountry.wheatBefore)}</span><span style={{ color: (hoveredCommodityCountry.wheatChange ?? 0) >= 0 ? "#70dc9d" : "#ed7777" }}>{formatCommodityExport(hoveredCommodityCountry.wheatAfter)} · {formatCommodityChange(hoveredCommodityCountry.wheatChange)}</span>
-                <span>Maize</span><span style={{ color: "#c5ced8" }}>{formatCommodityExport(hoveredCommodityCountry.cornBefore)}</span><span style={{ color: (hoveredCommodityCountry.cornChange ?? 0) >= 0 ? "#70dc9d" : "#ed7777" }}>{formatCommodityExport(hoveredCommodityCountry.cornAfter)} · {formatCommodityChange(hoveredCommodityCountry.cornChange)}</span>
+                <span>Wheat</span><span style={{ color: "#c5ced8" }}>{formatCommodityExport(hoveredCommodityCountry.wheatBefore)}</span><span style={{ color: (getTradeChange(hoveredCommodityCountry.wheatBefore, hoveredCommodityCountry.wheatAfter) ?? 0) >= 0 ? "#70dc9d" : "#ed7777" }}>{formatCommodityExport(hoveredCommodityCountry.wheatAfter)} · {formatCommodityChange(getTradeChange(hoveredCommodityCountry.wheatBefore, hoveredCommodityCountry.wheatAfter))}</span>
+                <span>Maize</span><span style={{ color: "#c5ced8" }}>{formatCommodityExport(hoveredCommodityCountry.cornBefore)}</span><span style={{ color: (getTradeChange(hoveredCommodityCountry.cornBefore, hoveredCommodityCountry.cornAfter) ?? 0) >= 0 ? "#70dc9d" : "#ed7777" }}>{formatCommodityExport(hoveredCommodityCountry.cornAfter)} · {formatCommodityChange(getTradeChange(hoveredCommodityCountry.cornBefore, hoveredCommodityCountry.cornAfter))}</span>
                 <span style={{ gridColumn: "1 / 2", borderTop: "1px solid #263342", paddingTop: 5 }}>Combined</span><span style={{ gridColumn: "2 / 4", borderTop: "1px solid #263342", paddingTop: 5, textAlign: "right", color: (getCombinedUkraineChange(hoveredCommodityCountry) ?? 0) >= 0 ? "#70dc9d" : "#ed7777" }}>{formatCommodityChange(getCombinedUkraineChange(hoveredCommodityCountry))}</span>
               </div>
             </div>
@@ -581,8 +573,8 @@ export default function TradeSection() {
               <div style={{ color: "#dde4ee", fontSize: 12, fontWeight: 600, marginBottom: 8 }}>{hoveredSyriaOilCountry.countryName}</div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr auto auto", gap: "5px 10px", alignItems: "baseline", fontSize: 10, color: "#9aa6b5" }}>
                 <span>Commodity</span><span>2010</span><span>2012 · change</span>
-                <span>Crude oil (HS 2709)</span><span style={{ color: "#c5ced8" }}>{hoveredSyriaOilCountry.crudeBefore === null ? "No report" : formatCommodityExport(hoveredSyriaOilCountry.crudeBefore)}</span><span style={{ color: (getSyriaOilChange(hoveredSyriaOilCountry.crudeBefore, hoveredSyriaOilCountry.crudeAfter) ?? 0) >= 0 ? "#70dc9d" : "#ed7777" }}>{hoveredSyriaOilCountry.crudeAfter === null ? "No report" : formatCommodityExport(hoveredSyriaOilCountry.crudeAfter)} · {formatSyriaOilChange(getSyriaOilChange(hoveredSyriaOilCountry.crudeBefore, hoveredSyriaOilCountry.crudeAfter))}</span>
-                <span>Petroleum products (HS 2710)</span><span style={{ color: "#c5ced8" }}>{hoveredSyriaOilCountry.petroleumBefore === null ? "No report" : formatCommodityExport(hoveredSyriaOilCountry.petroleumBefore)}</span><span style={{ color: (getSyriaOilChange(hoveredSyriaOilCountry.petroleumBefore, hoveredSyriaOilCountry.petroleumAfter) ?? 0) >= 0 ? "#70dc9d" : "#ed7777" }}>{hoveredSyriaOilCountry.petroleumAfter === null ? "No report" : formatCommodityExport(hoveredSyriaOilCountry.petroleumAfter)} · {formatSyriaOilChange(getSyriaOilChange(hoveredSyriaOilCountry.petroleumBefore, hoveredSyriaOilCountry.petroleumAfter))}</span>
+                <span>Crude oil (HS 2709)</span><span style={{ color: "#c5ced8" }}>{hoveredSyriaOilCountry.crudeBefore === null ? "No report" : formatCommodityExport(hoveredSyriaOilCountry.crudeBefore)}</span><span style={{ color: (getTradeChange(hoveredSyriaOilCountry.crudeBefore, hoveredSyriaOilCountry.crudeAfter) ?? 0) >= 0 ? "#70dc9d" : "#ed7777" }}>{hoveredSyriaOilCountry.crudeAfter === null ? "No report" : formatCommodityExport(hoveredSyriaOilCountry.crudeAfter)} · {formatSyriaOilChange(getTradeChange(hoveredSyriaOilCountry.crudeBefore, hoveredSyriaOilCountry.crudeAfter))}</span>
+                <span>Petroleum products (HS 2710)</span><span style={{ color: "#c5ced8" }}>{hoveredSyriaOilCountry.petroleumBefore === null ? "No report" : formatCommodityExport(hoveredSyriaOilCountry.petroleumBefore)}</span><span style={{ color: (getTradeChange(hoveredSyriaOilCountry.petroleumBefore, hoveredSyriaOilCountry.petroleumAfter) ?? 0) >= 0 ? "#70dc9d" : "#ed7777" }}>{hoveredSyriaOilCountry.petroleumAfter === null ? "No report" : formatCommodityExport(hoveredSyriaOilCountry.petroleumAfter)} · {formatSyriaOilChange(getTradeChange(hoveredSyriaOilCountry.petroleumBefore, hoveredSyriaOilCountry.petroleumAfter))}</span>
               </div>
             </div>
           )}
@@ -591,8 +583,8 @@ export default function TradeSection() {
               <div style={{ color: "#dde4ee", fontSize: 12, fontWeight: 600, marginBottom: 8 }}>{hoveredVenezuelaOilCountry.countryName}</div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr auto auto", gap: "5px 10px", alignItems: "baseline", fontSize: 10, color: "#9aa6b5" }}>
                 <span>Commodity</span><span>2012</span><span>2014 · change</span>
-                <span>Crude oil (HS 2709)</span><span style={{ color: "#c5ced8" }}>{hoveredVenezuelaOilCountry.crudeBefore === null ? "No report" : formatCommodityExport(hoveredVenezuelaOilCountry.crudeBefore)}</span><span style={{ color: (getSyriaOilChange(hoveredVenezuelaOilCountry.crudeBefore, hoveredVenezuelaOilCountry.crudeAfter) ?? 0) >= 0 ? "#70dc9d" : "#ed7777" }}>{hoveredVenezuelaOilCountry.crudeAfter === null ? "No report" : formatCommodityExport(hoveredVenezuelaOilCountry.crudeAfter)} · {formatSyriaOilChange(getSyriaOilChange(hoveredVenezuelaOilCountry.crudeBefore, hoveredVenezuelaOilCountry.crudeAfter))}</span>
-                <span>Petroleum products (HS 2710)</span><span style={{ color: "#c5ced8" }}>{hoveredVenezuelaOilCountry.petroleumBefore === null ? "No report" : formatCommodityExport(hoveredVenezuelaOilCountry.petroleumBefore)}</span><span style={{ color: (getSyriaOilChange(hoveredVenezuelaOilCountry.petroleumBefore, hoveredVenezuelaOilCountry.petroleumAfter) ?? 0) >= 0 ? "#70dc9d" : "#ed7777" }}>{hoveredVenezuelaOilCountry.petroleumAfter === null ? "No report" : formatCommodityExport(hoveredVenezuelaOilCountry.petroleumAfter)} · {formatSyriaOilChange(getSyriaOilChange(hoveredVenezuelaOilCountry.petroleumBefore, hoveredVenezuelaOilCountry.petroleumAfter))}</span>
+                <span>Crude oil (HS 2709)</span><span style={{ color: "#c5ced8" }}>{hoveredVenezuelaOilCountry.crudeBefore === null ? "No report" : formatCommodityExport(hoveredVenezuelaOilCountry.crudeBefore)}</span><span style={{ color: (getTradeChange(hoveredVenezuelaOilCountry.crudeBefore, hoveredVenezuelaOilCountry.crudeAfter) ?? 0) >= 0 ? "#70dc9d" : "#ed7777" }}>{hoveredVenezuelaOilCountry.crudeAfter === null ? "No report" : formatCommodityExport(hoveredVenezuelaOilCountry.crudeAfter)} · {formatSyriaOilChange(getTradeChange(hoveredVenezuelaOilCountry.crudeBefore, hoveredVenezuelaOilCountry.crudeAfter))}</span>
+                <span>Petroleum products (HS 2710)</span><span style={{ color: "#c5ced8" }}>{hoveredVenezuelaOilCountry.petroleumBefore === null ? "No report" : formatCommodityExport(hoveredVenezuelaOilCountry.petroleumBefore)}</span><span style={{ color: (getTradeChange(hoveredVenezuelaOilCountry.petroleumBefore, hoveredVenezuelaOilCountry.petroleumAfter) ?? 0) >= 0 ? "#70dc9d" : "#ed7777" }}>{hoveredVenezuelaOilCountry.petroleumAfter === null ? "No report" : formatCommodityExport(hoveredVenezuelaOilCountry.petroleumAfter)} · {formatSyriaOilChange(getTradeChange(hoveredVenezuelaOilCountry.petroleumBefore, hoveredVenezuelaOilCountry.petroleumAfter))}</span>
               </div>
             </div>
           )}
@@ -601,8 +593,8 @@ export default function TradeSection() {
               <div style={{ color: "#dde4ee", fontSize: 12, fontWeight: 600, marginBottom: 8 }}>{hoveredSudanCommodityCountry.countryName}</div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr auto auto", gap: "5px 10px", alignItems: "baseline", fontSize: 10, color: "#9aa6b5" }}>
                 <span>Commodity</span><span>2022</span><span>2024 · change</span>
-                <span>Gold (HS 7108)</span><span style={{ color: "#c5ced8" }}>{formatCommodityExport(hoveredSudanCommodityCountry.goldBefore)}</span><span style={{ color: (getSyriaOilChange(hoveredSudanCommodityCountry.goldBefore, hoveredSudanCommodityCountry.goldAfter) ?? 0) >= 0 ? "#70dc9d" : "#ed7777" }}>{formatCommodityExport(hoveredSudanCommodityCountry.goldAfter)} · {formatSyriaOilChange(getSyriaOilChange(hoveredSudanCommodityCountry.goldBefore, hoveredSudanCommodityCountry.goldAfter))}</span>
-                <span>Sesame seeds (HS 120740)</span><span style={{ color: "#c5ced8" }}>{formatCommodityExport(hoveredSudanCommodityCountry.sesameBefore)}</span><span style={{ color: (getSyriaOilChange(hoveredSudanCommodityCountry.sesameBefore, hoveredSudanCommodityCountry.sesameAfter) ?? 0) >= 0 ? "#70dc9d" : "#ed7777" }}>{formatCommodityExport(hoveredSudanCommodityCountry.sesameAfter)} · {formatSyriaOilChange(getSyriaOilChange(hoveredSudanCommodityCountry.sesameBefore, hoveredSudanCommodityCountry.sesameAfter))}</span>
+                <span>Gold (HS 7108)</span><span style={{ color: "#c5ced8" }}>{formatCommodityExport(hoveredSudanCommodityCountry.goldBefore)}</span><span style={{ color: (getTradeChange(hoveredSudanCommodityCountry.goldBefore, hoveredSudanCommodityCountry.goldAfter) ?? 0) >= 0 ? "#70dc9d" : "#ed7777" }}>{formatCommodityExport(hoveredSudanCommodityCountry.goldAfter)} · {formatSyriaOilChange(getTradeChange(hoveredSudanCommodityCountry.goldBefore, hoveredSudanCommodityCountry.goldAfter))}</span>
+                <span>Sesame seeds (HS 120740)</span><span style={{ color: "#c5ced8" }}>{formatCommodityExport(hoveredSudanCommodityCountry.sesameBefore)}</span><span style={{ color: (getTradeChange(hoveredSudanCommodityCountry.sesameBefore, hoveredSudanCommodityCountry.sesameAfter) ?? 0) >= 0 ? "#70dc9d" : "#ed7777" }}>{formatCommodityExport(hoveredSudanCommodityCountry.sesameAfter)} · {formatSyriaOilChange(getTradeChange(hoveredSudanCommodityCountry.sesameBefore, hoveredSudanCommodityCountry.sesameAfter))}</span>
               </div>
             </div>
           )}
@@ -610,12 +602,12 @@ export default function TradeSection() {
 
         {isUkraineGrainTrade && (
           <div style={{ marginTop: 12, color: "#7a8899", fontSize: 11, lineHeight: 1.7 }}>
-            Countries are highlighted when the combined value of Ukrainian wheat and maize exports changes by at least 10% from 2021 to 2023. Map colors show the combined change; hover or focus a highlighted country for commodity-level values. Countries with no 2021 exports have no defined percentage and are not classified. Values are current US dollars. Hong Kong is present in the trade results but is not a separate polygon in the base map. Source: <a href="https://comtradeplus.un.org/en/trade-statistics?cmd=01#result" target="_blank" rel="noreferrer" style={{ color: "#aab6c5" }}>UN Comtrade Plus</a>, Ukraine exports, HS 1001 and 1005, annual partner trade.
+            Countries are highlighted when the combined value of Ukrainian wheat and maize exports changes by at least 10% from 2021 to 2023. Only products reported in both years are summed for each partner. A zero baseline has no defined percentage change. Hover for values in current US dollars. Only partners represented on the map are shown. Source: <a href="https://comtradeplus.un.org/en/trade-statistics?cmd=01#result" target="_blank" rel="noreferrer" style={{ color: "#aab6c5" }}>UN Comtrade Plus</a>, Ukraine exports, HS 1001 and 1005, annual partner trade.
           </div>
         )}
         {isSyriaOilTrade && (
           <div style={{ marginTop: 12, color: "#7a8899", fontSize: 11, lineHeight: 1.7 }}>
-            Because Syria reports no exports for these years, values use each partner's mirror-reported imports from Syria. Countries are highlighted when the 2010-to-2012 change in either crude oil or petroleum products is at least 10%. Missing reports are not treated as zero; only countries with comparable reports for a product are tested. Bahrain meets the threshold but has no separate polygon in the base map. Values are current US dollars and can differ from Syria-reported FOB export values. Source: <a href="https://comtradeplus.un.org/en/trade-statistics?cmd=01#result" target="_blank" rel="noreferrer" style={{ color: "#aab6c5" }}>UN Comtrade Plus</a>, imports from Syria, HS 2709 and 2710.
+            Because Syria reports no exports for these years, values use each partner's mirror-reported imports from Syria. Countries are highlighted when the 2010-to-2012 change in either crude oil or petroleum products is at least 10%. Missing reports are not treated as zero; only countries with comparable reports for a product are tested. Partners without map polygons and Sudan (boundary change in 2011) are excluded. Values are current US dollars and can differ from Syria-reported FOB export values. Source: <a href="https://comtradeplus.un.org/en/trade-statistics?cmd=01#result" target="_blank" rel="noreferrer" style={{ color: "#aab6c5" }}>UN Comtrade Plus</a>, imports from Syria, HS 2709 and 2710.
           </div>
         )}
         {isVenezuelaOilTrade && (
@@ -672,13 +664,13 @@ export default function TradeSection() {
           </div>
         </div>
 
-        <div style={{ marginTop: 20, display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 12 }}>
+        <div style={{ marginTop: 20, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 275px), 1fr))", gap: 12 }}>
           {TRADE_SNAPSHOTS.map((snapshotKey: SnapshotKey) => {
             const snapshot = trade?.[snapshotKey];
             const total = snapshot?.exports !== null && snapshot?.imports !== null && snapshot
               ? snapshot.exports + snapshot.imports
               : null;
-            const change = total !== null && previousTotal !== null && snapshotKey !== "before"
+            const change = total !== null && previousTotal !== null && previousTotal > 0 && snapshotKey !== "before"
               ? ((total - previousTotal) / previousTotal) * 100
               : null;
             return (
@@ -687,7 +679,7 @@ export default function TradeSection() {
                   {SNAPSHOT_LABELS[snapshotKey]}
                 </div>
                 <div style={{ fontSize: 22, color: "#dde4ee", fontFamily: "JetBrains Mono, monospace", fontWeight: 600, marginBottom: 12 }}>
-                  {snapshot?.year ?? "Year unavailable"}
+                  {snapshotKey === "latest" && total === null ? "No data through 2025" : snapshot?.year ?? "Year unavailable"}
                 </div>
                 <div style={{ display: "grid", gap: 7, fontSize: 12, color: "#7a8899" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}><span>Exports</span><span style={{ color: "#b0b8c8" }}>{formatTradeValue(snapshot?.exports ?? null)}</span></div>
@@ -701,7 +693,7 @@ export default function TradeSection() {
         </div>
 
         <div style={{ marginTop: 16, fontSize: 12, color: "#7a8899", lineHeight: 1.7 }}>
-          Source: World Bank merchandise exports and imports (current US$), indicators TX.VAL.MRCH.CD.WT and TM.VAL.MRCH.CD.WT. Route overlays show bilateral commodity trade from UN Comtrade annual HS records for the year before conflict onset and the first full year after it began. These are observed trade changes, not proof that the conflict caused them. “Latest available” uses the latest year with both World Bank series; missing values are shown as unavailable.
+          Source: World Bank merchandise exports and imports (current US$), indicators <a href="https://data.worldbank.org/indicator/TX.VAL.MRCH.CD.WT" target="_blank" rel="noreferrer" style={{ color: "#aab6c5" }}>TX.VAL.MRCH.CD.WT</a> and <a href="https://data.worldbank.org/indicator/TM.VAL.MRCH.CD.WT" target="_blank" rel="noreferrer" style={{ color: "#aab6c5" }}>TM.VAL.MRCH.CD.WT</a>. Route overlays show bilateral commodity trade from UN Comtrade annual HS records for the year before conflict onset and the first full year after it began. These are observed trade changes, not proof that the conflict caused them. “Latest available” uses the latest year with both World Bank series; missing values are shown as unavailable.
         </div>
 
         <div style={{ marginTop: 48, borderTop: "1px solid #263342", paddingTop: 32 }}>
