@@ -191,7 +191,7 @@ export default function StabilitySection() {
   ];
 
   return (
-    <section id="stability" style={{ background: "rgb(28, 48, 73)", padding: "80px 0" }}>
+    <section id="stability" style={{ background: "#000000", padding: "80px 0" }}>
       <div style={{ maxWidth: 1080, margin: "0 auto", padding: "0 24px" }}>
         <div style={{ marginBottom: 8, fontFamily: "JetBrains Mono, monospace", fontSize: 11, color: "#dfa92a", letterSpacing: 2 }}>
           SECTION 03
