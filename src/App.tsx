@@ -1,3 +1,4 @@
+import { reviews, type Question } from "./reviews";
 import { pages } from "./pages";
 import "./directory.css";
 import EuropeanSources from "./components/EuropeanSources";
@@ -122,7 +123,7 @@ const COUNTRY_BRIEF_DESCRIPTIONS: Record<string, string[]> = {
   ],
 };
 
-function Navbar() {
+function Navbar({ unlocked }: { unlocked: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -153,7 +154,7 @@ function Navbar() {
         </a>
         <button className="section-toggle" aria-controls="section-links" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Close ×" : "Menu ☰"}</button>
         <div id="section-links" data-open={open} style={{ display: "flex", gap: 4, marginLeft: "auto", overflowX: "auto", whiteSpace: "nowrap" }}>
-          {NAV_LINKS.map((l) => (
+          {NAV_LINKS.filter(link => unlocked || link.href !== "/quiz/").map((l) => (
             <a
               key={l.href}
               href={l.href}
@@ -293,12 +294,12 @@ function Hero() {
   );
 }
 
-function Home() {
+function Home({ unlocked }: { unlocked: boolean }) {
   return <>
     <Hero />
     <div id="explore" className="directory" style={{ scrollMarginTop: 60 }}>
       <div className="directory-grid">
-        {pages.map(page => (
+        {pages.filter(page => unlocked || page.slug !== "quiz").map(page => (
           <a key={page.slug} href={"/" + page.slug + "/"}>
             <h2>{page.label}</h2>
             <p>{page.description}</p>
@@ -470,7 +471,7 @@ const QUIZ_QUESTIONS = [
   },
 ] as const;
 
-function QuizSection() {
+function QuizSection({ questions = QUIZ_QUESTIONS, topic }: { questions?: readonly Question[]; topic?: string }) {
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, string>>({});
   const [activeQuestionIndex, setActiveQuestionIndex] = useState(0);
 
@@ -487,36 +488,36 @@ function QuizSection() {
     setActiveQuestionIndex(0);
   };
 
-  const activeQuiz = QUIZ_QUESTIONS[activeQuestionIndex];
+  const activeQuiz = questions[activeQuestionIndex];
   const selectedAnswer = selectedAnswers[activeQuestionIndex];
   const isCorrect = selectedAnswer === activeQuiz?.correct;
-  const isComplete = activeQuestionIndex === QUIZ_QUESTIONS.length;
-  const score = QUIZ_QUESTIONS.reduce(
+  const isComplete = activeQuestionIndex === questions.length;
+  const score = questions.reduce(
     (total, quiz, index) => total + Number(selectedAnswers[index] === quiz.correct),
     0,
   );
 
   return (
-    <section id="quiz" style={{ background: "#0c1118", padding: "80px 0", borderTop: "1px solid #1a2435" }}>
+    <section id={topic ? "section-quiz" : "quiz"} style={{ background: "#0c1118", padding: "80px 0", borderTop: "1px solid #1a2435" }}>
       <div style={{ maxWidth: 980, margin: "0 auto", padding: "0 24px" }}>
         <div style={{ marginBottom: 8, fontFamily: "JetBrains Mono, monospace", fontSize: 11, color: "#dfa92a", letterSpacing: 2 }}>
-          QUICK QUIZ
+          {topic ? "SECTION QUIZ" : "QUICK QUIZ"}
         </div>
         <h2 style={{ fontFamily: "Fraunces, serif", fontSize: 42, fontWeight: 700, color: "#dde4ee", lineHeight: 1.15, marginBottom: 18 }}>
-          Test your geopolitical literacy
+          {topic ? topic + " review" : "Test your geopolitical literacy"}
         </h2>
 
         <div style={{ marginBottom: 12, color: "#7a8899", fontSize: 13, fontFamily: "JetBrains Mono, monospace" }}>
-          {isComplete ? "QUIZ COMPLETE" : `QUESTION ${activeQuestionIndex + 1} OF ${QUIZ_QUESTIONS.length}`}
+          {isComplete ? "QUIZ COMPLETE" : `QUESTION ${activeQuestionIndex + 1} OF ${questions.length}`}
         </div>
         <div style={{ height: 4, background: "#1a2435", borderRadius: 4, marginBottom: 18, overflow: "hidden" }}>
-          <div style={{ width: `${(activeQuestionIndex / QUIZ_QUESTIONS.length) * 100}%`, height: "100%", background: "#dfa92a", transition: "width 0.2s ease" }} />
+          <div style={{ width: `${(activeQuestionIndex / questions.length) * 100}%`, height: "100%", background: "#dfa92a", transition: "width 0.2s ease" }} />
         </div>
 
         {isComplete ? (
           <div style={{ background: "#111922", border: "1px solid #1a2435", borderRadius: 12, padding: 24 }}>
             <div style={{ color: "#dde4ee", fontSize: 20, fontWeight: 600, marginBottom: 8 }}>
-              You scored {score} out of {QUIZ_QUESTIONS.length}
+              You scored {score} out of {questions.length}
             </div>
             <button
               type="button"
@@ -588,7 +589,7 @@ function QuizSection() {
                   onClick={() => setActiveQuestionIndex((current) => current + 1)}
                   style={{ background: "#dfa92a", color: "#070b10", border: 0, borderRadius: 8, padding: "10px 14px", cursor: "pointer", fontSize: 14, fontWeight: 600, fontFamily: "Inter, sans-serif" }}
                 >
-                  {activeQuestionIndex === QUIZ_QUESTIONS.length - 1 ? "See results" : "Next question"}
+                  {activeQuestionIndex === questions.length - 1 ? "See results" : "Next question"}
                 </button>
               </div>
             )}
@@ -768,15 +769,66 @@ const screens = {
   stability: StabilitySection,
   relationships: RelationshipSection,
   "country-relationships": CountryRelationships,
-  quiz: QuizSection,
 };
 
+const requiredPages = pages.filter(page => page.slug !== "quiz");
+const visitKey = (slug: string) => "globeneath.visited." + slug;
+
+function visitStore() {
+  for (const key of ["localStorage", "sessionStorage"] as const) {
+    try {
+      const store = window[key];
+      if (currentPage && currentPage.slug !== "quiz") store.setItem(visitKey(currentPage.slug), "1");
+      return store;
+    } catch {
+      // Private browsing may allow only session storage.
+    }
+  }
+}
+
+function remainingPages() {
+  const store = visitStore();
+  return requiredPages.filter(page => store?.getItem(visitKey(page.slug)) !== "1");
+}
+
 export default function App() {
-  const Screen = currentPage ? screens[currentPage.slug] : Home;
+  const [remaining, setRemaining] = useState(requiredPages);
+  useEffect(() => {
+    const refresh = () => {
+      if (!document.hidden) setRemaining(remainingPages());
+    };
+    refresh();
+    window.addEventListener("pageshow", refresh);
+    window.addEventListener("storage", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.removeEventListener("pageshow", refresh);
+      window.removeEventListener("storage", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, []);
+
+  const unlocked = remaining.length === 0;
+  const slug = currentPage?.slug;
+  const Screen = slug && slug !== "quiz" ? screens[slug] : null;
   return (
     <div style={{ minHeight: "100vh", background: "#070b10" }}>
-      <Navbar />
-      <main><Screen /></main>
+      <Navbar unlocked={unlocked} />
+      <main>
+        {!currentPage && <Home unlocked={unlocked} />}
+        {Screen && <Screen />}
+        {slug && slug !== "about" && slug !== "quiz" &&
+          <QuizSection questions={reviews[slug]} topic={currentPage?.label} />}
+        {slug === "quiz" && (unlocked ? <QuizSection /> : (
+          <section style={{ padding: "120px 24px", maxWidth: 760, margin: "auto", color: "#dde4ee" }}>
+            <h1>Explore these sections first</h1>
+            <p>Open each page in this browser to continue. Section quizzes are optional.</p>
+            {remaining.map(page => <a key={page.slug} href={"/" + page.slug + "/"} style={{ display: "block", color: "#dfa92a", padding: 10 }}>{page.label} →</a>)}
+          </section>
+        ))}
+        {currentPage && slug !== "quiz" && unlocked &&
+          <a href="/quiz/" style={{ display: "block", textAlign: "center", padding: 24, color: "#dfa92a", fontWeight: 700 }}>You’ve explored all seven sections. Take the Quick Quiz →</a>}
+      </main>
       {currentPage && <a href="/#explore" style={{ display: "block", textAlign: "center", padding: 24, color: "#dfa92a" }}>← All sections</a>}
       <Footer />
     </div>
