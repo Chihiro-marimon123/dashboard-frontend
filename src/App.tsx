@@ -295,19 +295,83 @@ function Hero() {
   );
 }
 
+const homeCredits = {
+  "about": {
+    "title": "Earthrise",
+    "author": "Bill Anders / NASA",
+    "license": "PD",
+    "url": "https://commons.wikimedia.org/wiki/File:NASA-Apollo8-Dec24-Earthrise.jpg"
+  },
+  "topics": {
+    "title": "Library of Congress Main Reading Room",
+    "author": "Carol M. Highsmith",
+    "license": "PD",
+    "url": "https://commons.wikimedia.org/wiki/File:LOC_Main_Reading_Room_Highsmith.jpg"
+  },
+  "conflicts": {
+    "title": "Aleppo, 2012",
+    "author": "Scott Bobb / VOA",
+    "license": "PD",
+    "url": "https://commons.wikimedia.org/wiki/File:Bombed_out_vehicles_Aleppo.jpg"
+  },
+  "trade": {
+    "title": "CMA CGM Benjamin Franklin",
+    "author": "Eric Garcetti",
+    "license": "by/2.0",
+    "url": "https://commons.wikimedia.org/wiki/File:CMA_CGM_Benjamin_Franklin.jpeg"
+  },
+  "stability": {
+    "title": "New York City skyline",
+    "author": "Dllu",
+    "license": "by-sa/4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:View_of_Empire_State_Building_from_Rockefeller_Center_New_York_City_dllu_%28cropped%29.jpg"
+  },
+  "relationships": {
+    "title": "G7 summit in Biarritz, 2019",
+    "author": "Andrea Hanks / The White House",
+    "license": "PD",
+    "url": "https://commons.wikimedia.org/wiki/File:-G7Biarritz_%2848622479968%29.jpg"
+  },
+  "country-relationships": {
+    "title": "UN member flags",
+    "author": "Aotearoa",
+    "license": "by-sa/3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:UN_Members_Flags2.JPG"
+  },
+  "quiz": {
+    "title": "Colored pencils",
+    "author": "Evan-Amos",
+    "license": "PD",
+    "url": "https://commons.wikimedia.org/wiki/File:Colored-Pencils.jpg"
+  }
+};
+
 function Home({ unlocked }: { unlocked: boolean }) {
+  const visiblePages = pages.filter(page => unlocked || page.slug !== "quiz");
   return <>
     <Hero />
     <div id="explore" className="directory" style={{ scrollMarginTop: 60 }}>
       <div className="directory-grid">
-        {pages.filter(page => unlocked || page.slug !== "quiz").map(page => (
+        {visiblePages.map(page => (
           <a key={page.slug} href={"/" + page.slug + "/"}>
+            <img src={page.slug === "conflicts" ? "/trade-photos/syria.webp" : "/home/" + page.slug + ".webp"} alt="" loading="lazy" decoding="async" />
             <h2>{page.label}</h2>
             <p>{page.description}</p>
             <span>Click here to explore {page.explore} →</span>
           </a>
         ))}
       </div>
+      <details className="home-credits">
+        <summary>Photo credits and licenses</summary>
+        <p>Photos via Wikimedia Commons. Images are resized, cropped and shaded for display. Each adapted photo retains the license shown below.</p>
+        {visiblePages.map(({slug, label}) => {
+          const photo = homeCredits[slug];
+          return <p key={slug}>
+            <strong>{label}</strong> · <a href={photo.url} target="_blank" rel="noreferrer">{photo.title}</a> · {photo.author} · {photo.license === "PD" ? "Public domain" :
+              <a href={`https://creativecommons.org/licenses/${photo.license}/`} target="_blank" rel="noreferrer">CC {photo.license.toUpperCase().replace("/", " ")}</a>}
+          </p>;
+        })}
+      </details>
     </div>
   </>;
 }
