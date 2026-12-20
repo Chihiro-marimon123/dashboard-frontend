@@ -4,18 +4,6 @@ import WorldChoropleth, {
 } from "./WorldChoropleth";
 import { conflictsByDeaths, politicalStabilityData, gdpGrowthData, countryNames, unstableCountriesIndex } from "../data";
 
-function summarizeDetail(detail: string) {
-  const sentences = detail
-    .replace(/\s+/g, " ")
-    .split(/(?<=[.!?])\s+/)
-    .filter(Boolean)
-    .slice(0, 3)
-    .join(" ")
-    .trim();
-
-  return sentences || detail.trim();
-}
-
 function MapLegend({ items }: { items: { color: string; label: string }[] }) {
   return (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 16, marginTop: 12 }}>
@@ -77,93 +65,36 @@ function InstabilityIndex({ highlightedCountryId, onSelectCountry }: {
         Instability Index
       </h3>
       <p style={{ fontSize: 13, color: "#7a8899", marginBottom: 28, maxWidth: 640, lineHeight: 1.7 }}>
-        The 15 lowest 2023 estimates plus five additional country profiles. Ranks cover all 171 mapped economies with estimates, starting with the lowest. Context may include later events.
+        The 15 lowest WGI political stability scores for 2023 and five additional profiles. Select a country to read its profile and highlight it on the map. Profiles may include later events.
       </p>
-      <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
-        {unstableCountriesIndex.map((entry, i) => {
-          const accent = stabilityColor(entry.score);
-          const summary = summarizeDetail(entry.detail);
-
+      <div style={{ borderTop: "1px solid #263343" }}>
+        {unstableCountriesIndex.map(entry => {
+          const open = highlightedCountryId === entry.id;
+          const panel = "profile-" + entry.id;
           return (
-            <div
-              key={entry.country}
-              style={{
-                borderTop: i === 0 ? "1px solid #1a2435" : "none",
-                borderBottom: "1px solid #1a2435",
-                borderLeft: `3px solid ${accent}`,
-                background: "transparent",
-              }}
-            >
-              <div style={{
-                display: "flex",
-                alignItems: "center",
-                padding: "16px 20px",
-                gap: 16,
-              }}>
-                <div style={{
-                  fontFamily: "JetBrains Mono, monospace",
-                  fontSize: 11,
-                  color: "#4a5568",
-                  minWidth: 24,
-                  textAlign: "right",
-                }}>
-                  {entry.rank}
-                </div>
-                <div style={{ fontSize: 22, lineHeight: 1, minWidth: 30 }}>{entry.flag}</div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <button
-                    type="button"
-                    onClick={() => onSelectCountry(entry.id)}
-                    style={{
-                      background: "transparent",
-                      border: "none",
-                      padding: 0,
-                      cursor: "pointer",
-                      font: "inherit",
-                      textAlign: "left",
-                      color: highlightedCountryId === entry.id ? "#f6d365" : "#dde4ee",
-                      fontWeight: 600,
-                      fontSize: 15,
-                    }}
-                  >
-                    {entry.country}
-                  </button>
-                  <span style={{
-                    display: "inline-block",
-                    marginLeft: 10,
-                    fontFamily: "JetBrains Mono, monospace",
-                    fontSize: 11,
-                    color: accent,
-                    background: `${accent}18`,
-                    padding: "1px 7px",
-                    borderRadius: 4,
-                  }}>
-                    {entry.score.toFixed(3)}
-                  </span>
-                </div>
+            <div key={entry.id} style={{ borderBottom: "1px solid #263343", background: open ? "#111923" : "transparent", padding: "4px 12px" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14 }}>
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  aria-controls={panel}
+                  onClick={() => onSelectCountry(entry.id)}
+                  style={{ background: "transparent", border: 0, padding: "12px 0", cursor: "pointer", textAlign: "left",
+                    fontSize: 15, fontWeight: 600, lineHeight: 1.5, textDecoration: "underline", textUnderlineOffset: 4,
+                    color: open ? "#f6d365" : "#cbe4ff" }}
+                >
+                  {entry.country}
+                </button>
+                <span style={{ fontFamily: "JetBrains Mono, monospace", fontSize: 13, color: "#dde4ee", whiteSpace: "nowrap" }}>
+                  WGI {entry.score.toFixed(3)}
+                </span>
               </div>
-
-              <div style={{
-                padding: "0 20px 20px 73px",
-              }}>
-                <div style={{
-                  fontSize: 13,
-                  color: "#b0b8c8",
-                  lineHeight: 1.85,
-                  borderTop: "1px solid #1a2435",
-                  paddingTop: 18,
-                }}>
-                  {summary}
-                </div>
-                <div style={{ marginTop: 12, display: "flex", alignItems: "center", gap: 8 }}>
-                  <div style={{
-                    fontSize: 11,
-                    fontFamily: "JetBrains Mono, monospace",
-                    color: "#4a5568",
-                  }}>
-                    WGI Political Stability 2023: {entry.score.toFixed(3)}
-                  </div>
-                </div>
+              <div id={panel} hidden={!open} style={{ padding: "2px 0 14px", fontSize: 14, color: "#c2cede", lineHeight: 1.75 }}>
+                {entry.detail}
+                <button type="button" onClick={() => document.querySelector("#stability-map .rsm-svg")?.scrollIntoView({ block: "center" })}
+                  style={{ display: "block", color: "#f6d365", background: "transparent", border: 0, padding: "10px 0 4px", cursor: "pointer" }}>
+                  ↑ View on map
+                </button>
               </div>
             </div>
           );
@@ -190,7 +121,7 @@ const insetPaths: Record<string, string> = {
 };
 
 function MiddleEastInset({ highlighted }: { highlighted: string | null }) {
-  const [active, setActive] = useState("376");
+  const [active, setActive] = useState(highlighted && insetPaths[highlighted] ? highlighted : "376");
   const value = gdpGrowthData[active];
   const labels: [string, string, number, number, number, number][] = [
     ["422", "Lebanon", 70, 48, 119, 49],
@@ -208,6 +139,7 @@ function MiddleEastInset({ highlighted }: { highlighted: string | null }) {
       <svg viewBox="0 0 220 224" style={{ width: "100%", display: "block", background: "#11273b" }}>
         {Object.entries(insetPaths).map(([id, d]) => (
           <path key={id} d={d} fill={gdpColor(gdpGrowthData[id])}
+            opacity={highlighted && highlighted !== id ? 0.6 : 1}
             stroke={id === highlighted ? "#ffe27c" : "#0b111a"} strokeWidth={id === highlighted ? 2 : 0.8}
             tabIndex={0} aria-label={countryNames[id]} style={{ cursor: "pointer" }}
             onFocus={() => setActive(id)} onMouseEnter={() => setActive(id)} onClick={() => setActive(id)} />
@@ -290,6 +222,7 @@ export default function StabilitySection() {
           ))}
         </div>
 
+        <div id="stability-map">
         {/* Map A: Political Stability */}
         {activeTab === "A" && (
           <div>
@@ -340,7 +273,7 @@ export default function StabilitySection() {
                 markers={deathMarkers}
                 highlightedCountryId={highlightedCountryId}
               />
-              <MiddleEastInset highlighted={highlightedCountryId} />
+              <MiddleEastInset key={highlightedCountryId ?? "default"} highlighted={highlightedCountryId} />
             </div>
             <MapLegend items={GDP_LEGEND} />
             <div style={{ marginTop: 20, padding: "18px 20px", background: "#111922", border: "1px solid #1a2435", borderLeft: "3px solid #dfa92a", borderRadius: 8 }}>
@@ -414,6 +347,8 @@ export default function StabilitySection() {
             </div>
           </div>
         )}
+
+        </div>
 
         {/* Unstable countries index */}
         <InstabilityIndex highlightedCountryId={highlightedCountryId} onSelectCountry={handleCountrySelect} />

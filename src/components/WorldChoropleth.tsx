@@ -40,13 +40,14 @@ export default function WorldChoropleth({ colorFn, tooltipFn, markers, children,
           {({ geographies }) =>
             geographies.map((geo) => {
               const id = geo.id == null
-                ? (geo.properties.name === "Kosovo" ? "XKX" : geo.properties.name)
+                ? (geo.properties.name === "Kosovo" ? "XKX" : String(geo.properties.name))
                 : String(Number(geo.id));
               const isHighlighted = highlightedCountryId !== null && highlightedCountryId !== undefined && id === highlightedCountryId;
               return (
                 <Geography
                   key={geo.rsmKey}
                   geography={geo}
+                  data-country={id}
                   fill={colorFn(id)}
                   stroke={isHighlighted ? "#f6d365" : "#0c1420"}
                   strokeWidth={isHighlighted ? 2 : 0.4}
@@ -59,15 +60,16 @@ export default function WorldChoropleth({ colorFn, tooltipFn, markers, children,
                   }}
                   onMouseLeave={() => setTooltip(null)}
                   style={{
-                    default: { outline: "none" },
-                    hover: { outline: "none", opacity: isHighlighted ? 1 : 0.75 },
-                    pressed: { outline: "none" },
+                    default: { outline: "none", opacity: highlightedCountryId && !isHighlighted ? 0.6 : 1 },
+                    hover: { outline: "none", opacity: isHighlighted ? 1 : highlightedCountryId ? 0.55 : 0.75 },
+                    pressed: { outline: "none", opacity: highlightedCountryId && !isHighlighted ? 0.6 : 1 },
                   }}
                 />
               );
             })
           }
         </Geographies>
+        <g opacity={highlightedCountryId ? 0.35 : 1} pointerEvents="none">
         {markers?.map((m) => (
           <Marker key={`${m.rank}-${m.label}`} coordinates={m.coordinates}>
             <circle r={6} fill="#dfa92a" stroke="#070b10" strokeWidth={1.5} />
@@ -81,6 +83,7 @@ export default function WorldChoropleth({ colorFn, tooltipFn, markers, children,
             </text>
           </Marker>
         ))}
+        </g>
         {children}
       </ComposableMap>
 
