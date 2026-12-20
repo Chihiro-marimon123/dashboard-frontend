@@ -114,14 +114,15 @@ function InstabilityIndex({ highlightedCountryId, onSelectCountry }: {
   onSelectCountry: (countryId: string | null) => void;
 }) {
   return (
-    <div style={{ marginTop: 48, borderTop: "1px solid #1a2435", paddingTop: 36 }}>
+    <div style={{ marginTop: 20, borderTop: "1px solid #1a2435", paddingTop: 16 }}>
       <h3 style={{ fontFamily: "Fraunces, serif", fontSize: 26, fontWeight: 600, color: "#dde4ee", marginBottom: 8 }}>
         Instability Index
       </h3>
-      <p style={{ fontSize: 13, color: "#7a8899", marginBottom: 28, maxWidth: 640, lineHeight: 1.7 }}>
+      <p style={{ fontSize: 13, color: "#7a8899", marginBottom: 12, maxWidth: 920, lineHeight: 1.7 }}>
         Ranks start with the lowest WGI score across all economies with data. This list shows the 15 lowest political stability scores for 2023 and five additional profiles. Select a country to read its profile and highlight it on the map. Profiles may include later events.
       </p>
-      <div style={{ borderTop: "1px solid #263343" }}>
+      <div role="region" aria-label="Instability Index countries" tabIndex={0}
+        style={{ borderBlock: "1px solid #263343", maxHeight: "clamp(180px, 34dvh, 360px)", overflowY: "auto", overscrollBehaviorY: "contain", scrollbarGutter: "stable", scrollbarColor: "#768ba3 #111923" }}>
         {unstableCountriesIndex.map(entry => {
           const open = highlightedCountryId === entry.id;
           const panel = "profile-" + entry.id;
