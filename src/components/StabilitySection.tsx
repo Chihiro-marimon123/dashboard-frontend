@@ -26,7 +26,7 @@ const STABILITY_LEGEND = [
   { color: "#a8d76b", label: "0 to 0.5" },
   { color: "#5ebd7a", label: "0.5 to 1.0" },
   { color: "#2b9b5d", label: "1.0 to 1.5" },
-  { color: "#0e6647", label: "≥ 1.5 — Very strong" },
+  { color: QUADRANT_COLORS["stable-thriving"], label: "≥ 1.5 — Very strong" },
   { color: "#1a2435", label: "No data" },
 ];
 
@@ -42,12 +42,66 @@ const GDP_LEGEND = [
 ];
 
 const QUADRANT_LEGEND = [
-  { color: "#0e6647", label: "Stable & thriving — strong stability, strong growth" },
-  { color: "#8a6010", label: "Volatile & growing — low stability, strong growth" },
-  { color: "#1a4a8a", label: "Stable & stagnant — strong stability, low growth" },
-  { color: "#8a1a1a", label: "Crisis zone — low stability, low growth" },
-  { color: "#1a2435", label: "Missing one or both indicators" },
+  { color: QUADRANT_COLORS["stable-thriving"], label: "Stable & thriving — strong stability, strong growth" },
+  { color: QUADRANT_COLORS["volatile-growing"], label: "Volatile & growing — low stability, strong growth" },
+  { color: QUADRANT_COLORS["stable-stagnant"], label: "Stable & stagnant — strong stability, low growth" },
+  { color: QUADRANT_COLORS["crisis"], label: "Crisis zone — low stability, low growth" },
+  { color: "#536579", label: "Missing one or both indicators" },
 ];
+
+// World Bank NY.GDP.MKTP.KD.ZG, 2019–2023. The last column uses Map B's 2024 data.
+const growthHistory: Record<string, (number | null)[]> = {"4": [3.91160341625552, -2.35110067203466, -20.7388393676343, -6.24017199240269, 2.26694373649188],
+  "231": [8.36408573314054, 6.05953089054807, 5.64153069257077, 5.32175988403378, 6.59424599357075],
+  "368": [4.75274293900753, -9.3908191701649, -0.935951262700357, 5.01406591083263, 0.0269054798240234],
+  "376": [3.57898762923605, -1.80206927953466, 9.33534690236249, 6.36407234798706, 2.06272504731618],
+  "104": [6.57911006765414, -9.04834717984643, -12.0163724829117, 4.03749343593624, 0.958446625192025],
+  "566": [2.20842927835211, -6.36889840468527, 1.109252540249, 4.31882949157136, 3.3159036811381],
+  "275": [1.36268746558062, -11.3184661065134, 7.01198227592003, 4.08276027347105, -0.97217780620403],
+  "729": [-2.17825104530091, -3.62980082410752, -1.8685204827207, -0.957816591119183, -29.4332718325149],
+  "760": [1.22072754866988, 0.954915562404949, 1.78969135819544, -0.202472898404949, null],
+  "804": [3.19950386354134, -3.75281793983162, 3.44562065945944, -28.7585842155085, 5.53473354963334],
+  "887": [null, null, null, null, null]};
+const economies: Record<string, string[]> = {
+  Syria: ["760"], Ethiopia: ["231"], Ukraine: ["804"], Yemen: ["887"], Sudan: ["729"],
+  Afghanistan: ["4"], "Palestine / Israel": ["275", "376"], Iraq: ["368"], Myanmar: ["104"], Nigeria: ["566"],
+};
+
+function GrowthContext({ rank }: { rank: number }) {
+  const conflict = conflictsByDeaths.find(c => c.rank === rank)!;
+  return (
+    <div id="growth-context" aria-live="polite" style={{ marginTop: 20, padding: 18, background: "#111922", border: "1px solid #1a2435", borderLeft: "3px solid #dfa92a", borderRadius: 8 }}>
+      <strong style={{ color: "#edf3fb" }}>#{rank} · {conflict.name}</strong>
+      <p style={{ margin: "6px 0 12px", fontSize: 13, color: "#b0b8c8", lineHeight: 1.6 }}>
+        {conflict.period} · {rank === 3 ? "Russia launched its full-scale invasion of Ukraine in February 2022. The sharp contraction that year was followed by a partial rebound." : conflict.cause}
+      </p>
+      {economies[conflict.country].map(id => {
+        const [a, b, c, y22, y23] = growthHistory[id];
+        const average = a == null || b == null || c == null ? null : (a + b + c) / 3;
+        return (
+          <div key={id} style={{ marginTop: 14 }}>
+            <div style={{ fontFamily: "JetBrains Mono, monospace", fontSize: 12, color: "#dfa92a", letterSpacing: 1, marginBottom: 8 }}>
+              {countryNames[id].toUpperCase()} · GDP GROWTH CONTEXT
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 105px), 1fr))", gap: 10 }}>
+              {[average, y22, y23, gdpGrowthData[id]].map((v, i) => (
+                <div key={i} style={{ padding: "10px 12px", background: "rgba(255,255,255,0.035)", borderRadius: 6 }}>
+                  <div style={{ fontSize: 11, color: "#afbdd0", marginBottom: 5 }}>{["2019–21 avg.", "2022", "2023", "2024"][i]}</div>
+                  <div style={{ fontFamily: "JetBrains Mono, monospace", fontSize: 16, fontWeight: 600, color: v != null && v < 0 ? "#ef7777" : "#dde4ee" }}>
+                    {v == null ? "No data" : (v < 0 ? "−" : v > 0 ? "+" : "") + Math.abs(v).toFixed(v !== 0 && Math.abs(v) < 0.05 ? 2 : 1) + "%"}
+                  </div>
+                </div>
+              ))}
+            </div>
+            {id === "887" && <p style={{ color: "#c1d1e3", fontSize: 13 }}>The last available year in this series is 2018 (+0.8%).</p>}
+          </div>
+        );
+      })}
+      <div style={{ marginTop: 12, fontSize: 12, color: "#afbdd0", lineHeight: 1.6 }}>
+        <a style={{color:"#94caff"}} target="_blank" rel="noreferrer" href="https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG">World Bank · GDP growth (annual %)</a>. The first column averages 2019–2021. Figures cover each economy as a whole and do not isolate the effect of conflict.
+      </div>
+    </div>
+  );
+}
 
 const deathMarkers = conflictsByDeaths.map((c) => ({
   coordinates: [c.lon, c.lat] as [number, number],
@@ -65,7 +119,7 @@ function InstabilityIndex({ highlightedCountryId, onSelectCountry }: {
         Instability Index
       </h3>
       <p style={{ fontSize: 13, color: "#7a8899", marginBottom: 28, maxWidth: 640, lineHeight: 1.7 }}>
-        The 15 lowest WGI political stability scores for 2023 and five additional profiles. Select a country to read its profile and highlight it on the map. Profiles may include later events.
+        Ranks start with the lowest WGI score across all economies with data. This list shows the 15 lowest political stability scores for 2023 and five additional profiles. Select a country to read its profile and highlight it on the map. Profiles may include later events.
       </p>
       <div style={{ borderTop: "1px solid #263343" }}>
         {unstableCountriesIndex.map(entry => {
@@ -74,12 +128,13 @@ function InstabilityIndex({ highlightedCountryId, onSelectCountry }: {
           return (
             <div key={entry.id} style={{ borderBottom: "1px solid #263343", background: open ? "#111923" : "transparent", padding: "4px 12px" }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14 }}>
+                <span style={{fontFamily:"monospace",color:"#ffda72",minWidth:34}}>#{entry.rank}</span>
                 <button
                   type="button"
                   aria-expanded={open}
                   aria-controls={panel}
                   onClick={() => onSelectCountry(entry.id)}
-                  style={{ background: "transparent", border: 0, padding: "12px 0", cursor: "pointer", textAlign: "left",
+                  style={{ background: "transparent", border: 0, marginRight: "auto", padding: "12px 0", cursor: "pointer", textAlign: "left",
                     fontSize: 15, fontWeight: 600, lineHeight: 1.5, textDecoration: "underline", textUnderlineOffset: 4,
                     color: open ? "#f6d365" : "#cbe4ff" }}
                 >
@@ -120,7 +175,7 @@ const insetPaths: Record<string, string> = {
   "818": "M54.7,224L54.6,223.9L54.3,223.8L54.5,223.6L54.5,223.8L54.7,223.8L54.5,222.7L54,222.6L53.8,223.1L54.3,223.6L53.9,223.4L53.6,223L53.4,222.4L53.3,221.1L53.1,220.5L52.6,219.6L52.9,219L53.3,217.5L53.5,216.8L53.2,216.4L53,216.1L52.9,215.4L52.7,215.3L52.4,215.2L52.2,215.1L52.1,214.5L52,213L51.9,212.6L51.9,212.4L52.1,212.2L52.1,211.8L52,211.1L52,211L51.9,210.5L51.8,210L51.9,209.8L52.1,209.6L52,209.1L51.6,208.8L51.5,208.8L51.4,208.5L51.2,208.2L51,208.2L50.7,208.3L50.4,207.9L49.7,207.5L49.4,207.2L49,206.4L49,206.2L48.9,206L48.5,205.7L48.4,205.5L48.3,205.5L47.9,204.8L47.8,204.7L47.5,204.6L47.5,204.5L47.4,204.4L47.3,204.2L47.3,204.1L46,202.8L45.6,202.7L44.9,202.3L44.3,201.8L43.9,201.5L43.8,201L43.6,200.3L43.5,199.7L43.1,199.5L42.8,199.4L42.6,199.1L42.1,197.7L42,197.7L42.1,196.5L42,196L41.3,195.6L39.9,194.7L40.1,194.7L40,194.4L39.9,194.3L39.8,194.3L39.6,194.2L39.7,194.1L39.8,193.9L39.7,193.8L39.6,193.8L39.4,194.1L39.4,194.3L39.4,194.5L39.6,194.7L39.2,194.7L39.4,193.5L39.4,192L39.1,190.6L38.2,190L38.2,189.8L38.4,189.4L38.4,189L38.3,188.5L38.2,188L38.3,187.6L38.5,187L38.6,186.6L38.6,186.1L38.5,185.8L38.4,185.5L38.2,185.2L37.6,184.3L37.5,184L37.3,183.8L36.7,183.1L36.1,182.8L36.3,182.5L36.6,182.2L36.7,182.1L36.7,181.2L36.3,180.6L35.2,179.5L35.5,179.3L35.6,179.1L35.5,179L35.4,178.8L35.5,178.7L35.6,178.7L35.5,178.6L35.4,178.6L35.3,178.4L35.1,178.2L35,178L34.9,177.9L35,177.8L35.1,177.8L35.2,177.7L35.4,177.7L35.4,177.5L35.3,177.3L35.3,177.1L35.4,176.8L35.2,176.8L34.8,177.6L34.8,177.9L34.9,178.2L35,178.4L35.2,178.6L35.2,179L35,179L34.9,178.6L34.7,178.4L34.4,178.4L34.1,178.6L33.6,178.4L33,178.7L32.6,179.3L32.3,179.9L32.3,180.5L32.5,181L32.9,181.3L33.5,181.5L33,181.8L30.7,185.2L30.5,185.4L30.2,185.7L29.4,187.2L29.3,187.7L29.3,189.1L29.1,189.6L28.7,190.3L29,190.5L29.3,191L29.6,191.4L29.8,192.1L30.1,192.4L31.5,193.4L31.9,193.7L33.1,195.1L34,195.7L34.8,196.5L35.5,197.5L35.8,198.1L35.9,198.9L36.1,199.9L36.5,200.9L36.9,201.5L36.9,201.7L36.8,202.2L37.6,205.4L37.6,205.7L37.7,206.4L37.5,206.7L37.2,206.9L37.1,207.3L36.8,207.4L36.7,207.7L36.9,208.1L36.8,209L36.7,210.1L36.9,210.5L37.7,211.3L38,211.8L38.1,212.1L38.1,212.7L38.2,213.1L38.9,213.8L39,213.8L40.1,215.5L41.1,215.7L41.7,216.3L42.1,217.3L43.4,222L43.5,222.6L43.8,222.8L45.1,223.6L45.6,224L0,224L0,126.9L1.1,127.4L1.9,127.8L3,128.7L5.9,130L6.8,130.3L7.2,130.3L8,130.2L12.2,129L14.7,127.6L15.7,127.2L16.8,127.3L17.7,127.7L18.1,128.6L18.2,129L19.1,130.2L19.5,131.2L19.9,131.7L20.8,132.5L21.1,132.6L21.8,132.8L22.1,133L22.8,133.7L23,133.9L23.4,134.1L24.5,135L24.8,135.1L23.9,135L21.2,133.2L21.3,133.2L21.5,133.2L21.5,133.3L21.7,133.4L21.7,133.2L21.5,133L21.4,133L20.8,132.9L20.7,132.8L20.6,132.6L20.5,132.5L19.7,132.1L19.4,131.9L19.3,131.9L19.1,131.9L19,131.4L18.8,131L18.6,130.7L18.3,130.5L18.7,130.5L19,130.4L17.7,128.7L17.4,128.2L17,127.6L16.6,127.4L16.6,127.6L16.2,127.4L16,127.5L15.9,127.8L15.5,127.6L15.5,127.7L15.5,127.9L15.5,128L15.4,127.9L15.2,127.9L15.1,127.8L15.1,128.1L15,128.3L14.9,128.5L15.5,128.5L15.3,128.8L15.8,129.6L15.7,130L15.9,130.3L15.7,130.3L15.7,130.4L15.8,130.6L15.9,130.8L15.7,130.8L15.6,130.3L15.4,130L15.1,129.9L14.7,129.8L14.8,129.6L14.7,129.5L14.5,129.8L14.3,130.3L14.5,130.3L14.6,130.3L14.7,130L14.9,130.2L15.1,130.3L15.3,130.3L15.3,130.5L15.1,130.5L15.1,130.8L15.2,130.9L15.4,131.1L15.6,131.2L15.9,131.2L15.7,131.4L15.4,131.4L15.1,131.4L14.9,131.2L14.7,131.2L14.7,131.3L14.7,131.4L14.6,131.4L14.5,131.4L14.6,131.5L14.7,131.6L14.9,131.9L14.5,132.4L14.4,132.8L14.7,132.9L15.3,133.2L14.9,133.1L14.6,133L14.4,133L14.1,133.2L14,133.2L13.8,133L13.6,133L13.5,133.2L13.4,133.5L13.5,133.7L13.7,133.8L13.8,133.9L13.4,134.1L13.4,134.3L13.6,134.6L13.4,134.7L13,134.8L12.8,135.5L12.9,135.7L13.2,135.8L13.5,135.7L13.6,135.7L13.5,135.6L13.4,135.6L13.4,135.5L13.8,135.6L14,135.7L14.2,135.7L14.5,135.8L14.5,136.1L14.5,136.4L14.6,136.6L14.9,136.6L15.4,136.8L15.8,137.2L16.1,137.4L16.3,136.9L16.4,136.7L16.6,136.6L16.5,136.8L16.5,137.1L16.5,137.2L16.6,137.4L16.2,137.4L16.2,137.7L16.6,137.7L16.5,137.8L16.4,137.9L16.4,138.1L16.6,138.1L16.7,137.9L16.8,137.9L16.8,138L16.9,138.1L17,138.1L17,137.9L17.2,137.9L17.1,138.3L17.2,138.7L17.4,138.7L17.6,138.1L17.9,138.1L18.3,137.6L18.9,137.2L19.5,137.4L19.1,137.4L19.1,137.7L19.5,137.9L19.6,137.7L19.7,137.6L19.9,137.4L20.3,137.7L20.3,137.9L20.1,138.1L20.1,138.2L20.1,138.5L20.4,138.4L20.5,138.3L20.4,138.6L20.4,138.8L20.3,138.9L20.1,139.2L20.2,139.5L20.3,139.9L19.7,140.4L19.7,140.6L20,140.6L20.2,140.5L20.4,140.4L20.5,140.1L20.6,140.1L20.7,140.5L20.7,140.8L20.9,140.9L21.2,141.2L20.9,141.4L20.7,141.5L20.6,141.6L20.5,141.9L20.6,142L20.8,142.2L21.1,142L21.3,142L21.6,142L21.7,142.2L21.7,142.3L21.6,142.3L21.6,142.6L21.8,142.8L22.2,143L22.6,143L22.9,142.8L22.9,142.6L22.5,142.6L22.2,142.4L22,142.1L22,141.7L22.4,141.8L22.9,142.1L23.2,142.1L23.3,142.2L23.1,141.7L23.5,141.7L23.7,141.7L23.7,141.5L23.5,141.4L23.5,141.3L23.5,141.2L23.8,141L23.9,141.2L24.1,141.2L24.2,141.2L24.1,140.9L24.3,140.7L24.6,140.6L24.9,141.2L25.3,141.3L25.7,141.4L26.1,141.2L26.9,140.9L27.2,140.3L27.1,139.7L26.6,139.2L27.3,139.2L27.4,139.2L27.5,138.3L27.5,137.8L27.4,137.2L26.9,136.6L26.8,136.3L27.2,136.1L26.8,135.8L26.1,135.6L25.5,135.6L25.2,135.7L25,135.1L25.3,135.2L25.7,135.2L26.5,135.3L27.7,135.6L28,135.8L28.2,135.8L28.5,135.9L28.6,136.5L28.9,136.8L29.3,137.1L30.2,137.4L30.5,137.7L31,138.3L32.2,139.5L32.7,139.9L33.5,141.2L34.2,141.9L35,142.5L36,142.7L36,142.8L37.3,142.8L38.4,142.7L40.5,142.1L43,140.9L43.4,140.5L44.6,139.9L44.9,139.7L45.1,139.7L45.1,139.9L44.2,140.3L42.7,141.5L41.8,141.7L40.2,142.4L37.8,143.1L39.2,143.1L39.2,143.3L38.8,143.5L39.6,143.5L40,143.3L40.1,143.1L40.3,143.1L40.3,143.2L40.4,143.3L40.5,143.2L40.7,143.3L42.4,142.2L43.9,141.7L44.1,141.5L44.3,141.5L44.4,141.6L44.8,141.7L44.7,141.9L44.5,141.9L44.5,142.2L44.8,142.1L45.6,141.7L45.6,141.5L44.7,141.5L44.7,141.2L45.1,141.1L45.7,141.2L46.1,141.5L46.3,141.9L46.4,142.1L46.5,142.5L46.5,142.6L46.1,142.6L47.1,143L47.5,142.9L47.9,142.6L47.9,142.3L47.6,142.2L47.5,142.2L47.5,141.9L48.5,141.6L48.8,141.5L48.7,141.2L48.7,141L48.9,140.7L49,140.4L48.8,140.4L48.6,140.6L48,141.1L47.9,141.2L47.9,141.4L48,141.5L47.7,141.6L47,141.5L46.4,141.5L45.9,141.2L46.8,141.2L47.3,140.7L47.6,140L48,139.5L48.4,139.3L49.1,139.2L49.4,139L49.9,138.5L50.2,138.3L50.7,138.3L50.7,138.5L49.9,138.5L49.9,138.8L50.3,139L51.3,140.4L51.6,140.9L51.5,141.1L51.1,141.2L50.7,141.5L50.7,141.4L50.7,141.3L50.7,141.2L50.5,141.2L50.5,141.5L51,141.8L51.2,142.2L51.2,142.7L50.9,143.3L51.9,142.8L52.4,142.7L52.8,142.8L53,142.8L53.1,142.8L53.4,142.8L53.4,142.6L53,142.3L52.8,142.3L52.8,142.6L52.6,142.6L52.6,142.3L54.1,141.8L54.5,141.5L54.7,141.5L54.5,141.7L54.7,141.9L54.9,141.7L55.1,141.7L55.3,141.9L55.4,142.2L55.7,142.2L55.7,141.9L55.7,141.6L55.6,141.5L56,141.5L55.8,141.3L55.5,141.4L55.2,141.4L54.9,141.2L57.9,141L57.7,140.4L58.1,140.3L58.5,140.3L58.5,139.7L58.8,139.8L58.9,139.9L59.1,139.9L59.5,139.8L60.6,140.4L61.1,140.6L63.1,140.8L63.7,141L63.7,140.8L64.4,141L65.3,140.9L71,139.4L76.4,137.3L80.6,134.5L81.3,135.7L81.5,136.3L82,137.8L82.3,138.8L83.5,142.2L84.3,144.9L85.4,147.8L86.8,151.5L88.5,156.1L89.1,158.7L89.2,160L89.4,160.6L89.8,161.2L90.1,161.6L90.1,162L89.8,163.5L89.8,163.9L90,164.2L91.5,165.6L91.8,166L92.8,168.7L94.4,173.5L95.5,176.6L95.6,176.7L95.6,177.1L95.6,177.3L95.8,179.1L97,182.4L98.1,185.5L98.8,188.8L98.7,191L98.9,191.8L99.6,193.1L99.8,193.6L99.5,193.7L99.3,193.9L99.1,194.1L98.9,194.4L98.7,194.8L98.6,195.1L98.5,195.4L98.1,195.5L98.2,195.6L98.3,195.6L98.3,195.8L98.1,195.9L97.9,196.1L97.8,196.2L97.9,196.4L97.7,196.5L97.6,196.5L97.6,196.7L97.7,196.9L97.4,197.1L96.8,198.2L96.6,198.3L96.4,198.5L96.2,198.6L96.1,198.8L96,199L95.9,199.1L95.6,199.3L95.6,199.5L95.9,200L95.8,200.4L95.6,200.8L95.4,201.3L95.4,202.9L95.3,203.3L95,203.6L94.6,203.8L94.5,204.4L94.4,204.9L94.2,205.5L93.9,205.8L94,206.2L93.9,208.2L94,208.4L94.3,208.9L94.3,209.2L94.2,209.6L94,209.8L93.8,209.9L93.1,210.3L93.1,210.5L93,210.9L93,211.1L93.1,211.7L93.2,213.6L92.4,214.1L92.4,214.4L92.5,214.6L92.6,215.1L92.6,215.5L92.4,215.9L92.5,216L92.6,216.2L92.8,216.6L92.5,216.7L92.5,216.9L92.5,217.1L92.6,217.3L92.5,217.6L92.4,217.9L92.3,218L92.2,218.2L92.1,218.8L91.4,219.7L91,221.1L89.9,222.9L89.6,223.8L89.5,223.9L89.5,224L89.4,224L54.7,224ZM46.6,142.1L46.5,141.9L46.4,141.9L46.6,141.8L46.7,141.8L46.8,142L46.9,142.3ZM57.7,138.5L58.5,138.7L59.2,139.2L60.4,140.1L59.8,139.7L55.5,137.8L54.7,137.7L55.6,137.7L57,138.4ZM49.4,137.3L50.1,136.9L54.5,137.4L54.3,137.6L54,137.6L53.1,137.4L52.3,137.3L51.5,137.2L50.5,137.4L50.1,137.3L49.3,137.6L46,139.4L45.4,139.9L45.7,139.4L46.4,139.1L46.9,138.8L47.2,138.6L47.6,138.3L49.1,137.7Z"
 };
 
-function MiddleEastInset({ highlighted }: { highlighted: string | null }) {
+function MiddleEastInset({ highlighted, onPick }: { highlighted: string | null; onPick: (rank: number) => void }) {
   const [active, setActive] = useState(highlighted && insetPaths[highlighted] ? highlighted : "376");
   const value = gdpGrowthData[active];
   const labels: [string, string, number, number, number, number][] = [
@@ -150,7 +205,9 @@ function MiddleEastInset({ highlighted }: { highlighted: string | null }) {
             <text x={x} y={y} textAnchor="middle" fill="white" stroke="#08111e" strokeWidth={3} paintOrder="stroke" fontSize={13} fontWeight={600}>{name}</text>
           </g>
         ))}
-        {marker && <g pointerEvents="none">
+        {marker && <g role="button" tabIndex={0} aria-label="Gaza conflict GDP" style={{cursor:"pointer"}}
+          onClick={() => onPick(marker.rank)} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(marker.rank); } }}>
+          <circle cx={86} cy={132} r={10} fill="transparent" />
           <circle cx={86} cy={132} r={3.5} fill="#dfa92a" stroke="#070b10" />
           <text x={76} y={122} fontSize={11} fill="#ffda72" stroke="#070b10" strokeWidth={2} paintOrder="stroke" textAnchor="middle">#{marker.rank}</text>
         </g>}
@@ -164,6 +221,11 @@ function MiddleEastInset({ highlighted }: { highlighted: string | null }) {
 }
 
 export default function StabilitySection() {
+  const [growthRank, setGrowthRank] = useState<number | null>(null);
+  function pickGrowth(rank: number) {
+    setGrowthRank(rank);
+    requestAnimationFrame(() => document.getElementById("growth-context")?.scrollIntoView({ block: "nearest" }));
+  }
   const [activeTab, setActiveTab] = useState<"A" | "B" | "C">("A");
   const [highlightedCountryId, setHighlightedCountryId] = useState<string | null>(null);
 
@@ -250,7 +312,7 @@ export default function StabilitySection() {
         {activeTab === "B" && (
           <div>
             <div style={{ fontSize: 14, color: "#b0b8c8", marginBottom: 16, lineHeight: 1.7, maxWidth: 700 }}>
-              <strong style={{ color: "#dde4ee" }}>Annual GDP Growth Rate 2024 (World Bank)</strong> illustrates economic performance against the backdrop of active conflicts. Gold markers indicate the top 10 highest-death conflicts. Note the severe contraction in Ukraine (−28.8% in 2022) and Sudan (−14.0% in 2024) and persistent stagnation in conflict-affected states.
+              <strong style={{ color: "#dde4ee" }}>Annual GDP Growth Rate 2024 (World Bank)</strong> · Select a gold marker to see annual GDP growth for the corresponding economy. The numbers follow the battle deaths ranking.
             </div>
             <style>{`
               .gdp-inset { position:absolute; left:1%; top:40%; width:20%; border:1px solid #51718a; border-radius:9px; overflow:hidden; background:#0c1622; box-shadow:0 4px 14px #0008 }
@@ -270,40 +332,18 @@ export default function StabilitySection() {
                     value: v !== undefined ? `GDP Growth 2024: ${v > 0 ? "+" : ""}${v.toFixed(2)}%` : "No data",
                   };
                 }}
-                markers={deathMarkers}
+                markers={deathMarkers} onMarkerSelect={pickGrowth} selectedRank={growthRank}
                 highlightedCountryId={highlightedCountryId}
               />
-              <MiddleEastInset key={highlightedCountryId ?? "default"} highlighted={highlightedCountryId} />
+              <MiddleEastInset onPick={pickGrowth} key={highlightedCountryId ?? "default"} highlighted={highlightedCountryId} />
             </div>
             <MapLegend items={GDP_LEGEND} />
-            <div style={{ marginTop: 20, padding: "18px 20px", background: "#111922", border: "1px solid #1a2435", borderLeft: "3px solid #dfa92a", borderRadius: 8 }}>
-              <div style={{ fontFamily: "JetBrains Mono, monospace", fontSize: 11, color: "#dfa92a", letterSpacing: 1, marginBottom: 8 }}>
-                UKRAINE · GDP GROWTH CONTEXT
-              </div>
-              <p style={{ margin: "0 0 14px", fontSize: 13, color: "#b0b8c8", lineHeight: 1.7 }}>
-                Russia launched its full-scale invasion of Ukraine in February 2022. The sharp contraction that year was followed by a partial rebound, but positive growth does not mean the war has ended.
-              </p>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 10 }}>
-                {[
-                  { label: "2019–21 avg.", value: "+1.0%" },
-                  { label: "2022", value: "−28.8%" },
-                  { label: "2023", value: "+5.5%" },
-                  { label: "2024", value: "+3.2%" },
-                ].map((item) => (
-                  <div key={item.label} style={{ padding: "10px 12px", background: "rgba(255,255,255,0.025)", borderRadius: 6 }}>
-                    <div style={{ fontSize: 11, color: "#7a8899", marginBottom: 5 }}>{item.label}</div>
-                    <div style={{ fontFamily: "JetBrains Mono, monospace", fontSize: 16, fontWeight: 600, color: item.value.startsWith("−") ? "#ef7777" : "#dde4ee" }}>{item.value}</div>
-                  </div>
-                ))}
-              </div>
-              <div style={{ marginTop: 10, fontSize: 11, color: "#4a5568" }}>
-                Source: World Bank GDP growth (annual %), indicator NY.GDP.MKTP.KD.ZG. The baseline is the 2019–2021 arithmetic mean.
-              </div>
-            </div>
-            <div style={{ marginTop: 10, fontSize: 12, color: "#4a5568", display: "flex", alignItems: "center", gap: 8 }}>
-              <div style={{ width: 10, height: 10, background: "#dfa92a", borderRadius: "50%" }} />
-              Gold markers = top-10 conflict locations by battle deaths (hover over the map countries for GDP data)
-            </div>
+            <select aria-label="Choose conflict for GDP growth" value={growthRank ?? ""} onChange={e => setGrowthRank(Number(e.target.value) || null)}
+              style={{ maxWidth: "100%", marginTop: 16, padding: 10, background: "#111922", border: "1px solid #44566d", borderRadius: 6, color: "#ffda72" }}>
+              <option value="">Select a conflict for GDP growth</option>
+              {deathMarkers.map(m => <option key={m.rank} value={m.rank}>#{m.rank} · {m.label}</option>)}
+            </select>
+            {growthRank && <GrowthContext rank={growthRank} />}
           </div>
         )}
 
@@ -317,7 +357,7 @@ export default function StabilitySection() {
               colorFn={(id) => {
                 const s = politicalStabilityData[id];
                 const g = gdpGrowthData[id];
-                if (s === undefined || g === undefined) return "#1a2435";
+                if (s === undefined || g === undefined) return "#536579";
                 const q = getQuadrant(s, g);
                 return QUADRANT_COLORS[q];
               }}

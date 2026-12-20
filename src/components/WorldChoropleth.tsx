@@ -20,11 +20,13 @@ interface WorldChoroplethProps {
   colorFn: (id: string) => string;
   tooltipFn: (id: string) => TooltipContent | null;
   markers?: MapMarker[];
+  onMarkerSelect?: (rank: number) => void;
+  selectedRank?: number | null;
   children?: React.ReactNode;
   highlightedCountryId?: string | null;
 }
 
-export default function WorldChoropleth({ colorFn, tooltipFn, markers, children, highlightedCountryId }: WorldChoroplethProps) {
+export default function WorldChoropleth({ colorFn, tooltipFn, markers, onMarkerSelect, selectedRank, children, highlightedCountryId }: WorldChoroplethProps) {
   const [tooltip, setTooltip] = useState<{ content: TooltipContent; x: number; y: number } | null>(null);
 
   return (
@@ -69,21 +71,25 @@ export default function WorldChoropleth({ colorFn, tooltipFn, markers, children,
             })
           }
         </Geographies>
-        <g opacity={highlightedCountryId ? 0.35 : 1} pointerEvents="none">
-        {markers?.map((m) => (
-          <Marker key={`${m.rank}-${m.label}`} coordinates={m.coordinates}>
-            <circle r={6} fill="#dfa92a" stroke="#070b10" strokeWidth={1.5} />
-            <circle r={10} fill="transparent" stroke="#dfa92a" strokeWidth={1} strokeOpacity={0.4} />
-            <text
-              textAnchor="middle"
-              y={-14}
-              style={{ fontSize: 7, fill: "#dfa92a", fontFamily: "JetBrains Mono, monospace", fontWeight: "bold" }}
-            >
-              #{m.rank}
-            </text>
-          </Marker>
-        ))}
-        </g>
+        {markers?.map(m => {
+          // Offset tightly clustered markers and retain a line to the actual location.
+          const [x, y] = ({1:[0,-13], 7:[-15,0], 8:[14,-3], 2:[0,14], 5:[-12,0], 4:[10,0]} as Record<number, number[]>)[m.rank] ?? [0,0];
+          const selected = selectedRank === m.rank;
+          return (
+            <Marker key={m.label} coordinates={m.coordinates}>
+              <path d={`M0 0L${x} ${y}`} stroke="#fff1af" strokeWidth={1.3} pointerEvents="none" />
+              <circle r={2} fill="#ffcc50" stroke="#111" pointerEvents="none" />
+              <g transform={`translate(${x} ${y})`} role="button" tabIndex={0} aria-label={m.label} aria-pressed={selected}
+                style={{cursor:"pointer"}} opacity={highlightedCountryId && !selected ? 0.65 : 1}
+                onClick={() => onMarkerSelect?.(m.rank)}
+                onKeyDown={e => { if(e.key === "Enter" || e.key === " ") { e.preventDefault(); onMarkerSelect?.(m.rank); } }}>
+                <circle r={10} fill="transparent" />
+                <circle r={8} fill={selected ? "#fff3c2" : "#ffca50"} stroke={selected ? "#fff" : "#202029"} strokeWidth={1.5} />
+                <text textAnchor="middle" y={3} fontSize={9} fontWeight={800} fill="#15131a">{m.rank}</text>
+              </g>
+            </Marker>
+          );
+        })}
         {children}
       </ComposableMap>
 
@@ -139,10 +145,10 @@ export function gdpColor(v: number | undefined): string {
 }
 
 export const QUADRANT_COLORS: Record<string, string> = {
-  "stable-thriving": "#0e6647",
-  "volatile-growing": "#8a6010",
-  "stable-stagnant": "#1a4a8a",
-  "crisis": "#8a1a1a",
+  "stable-thriving": "#50dba4",
+  "volatile-growing": "#ffca59",
+  "stable-stagnant": "#76baff",
+  "crisis": "#ff7379",
 };
 
 export function getQuadrant(stability: number | undefined, gdp: number | undefined): keyof typeof QUADRANT_COLORS {
