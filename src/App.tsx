@@ -1,3 +1,4 @@
+import QuizContext from "./QuizContext";
 import TradeHome, { tradeIndex } from "./components/TradeHome";
 import { reviews, type Question } from "./reviews";
 import { pages } from "./pages";
@@ -485,52 +486,62 @@ function Index() {
 
 const QUIZ_QUESTIONS = [
   {
+    lesson: "finland",
     question: "Does Finland belong to NATO?",
     options: ["Yes", "No", "Undecided", "It applied but was rejected"],
     correct: "Yes",
   },
   {
+    lesson: "israel",
     question: "In the Gaza conflict, which side is the United States mainly aligned with?",
     options: ["Gaza", "Israel", "Neither", "The UN neutral agency"],
     correct: "Israel",
   },
   {
-    question: "What was the name of the agreement Britain made with both Jews and Palestinians during World War I?",
+    lesson: "balfour",
+    question: "Which 1917 British declaration supported a Jewish national home in Palestine?",
     options: ["Sykes-Picot Agreement", "Balfour Declaration", "Rose Report", "Kellogg Agreement"],
     correct: "Balfour Declaration",
   },
   {
+    lesson: "nato",
     question: "What is the official English name of NATO?",
     options: ["North Atlantic Treaty Organization", "North American Trade Organization", "Northern Alliance Treaty Organization", "New Atlantic Treaty Office"],
     correct: "North Atlantic Treaty Organization",
   },
   {
+    lesson: "ukraine",
     question: "Which country was the target of Russia's 2022 war?",
     options: ["Poland", "Ukraine", "Belarus", "Moldova"],
     correct: "Ukraine",
   },
   {
-    question: "Which region is at the center of the Israel-Palestine conflict?",
+    lesson: "territories",
+    question: "Which two territories are central to the Israeli–Palestinian conflict?",
     options: ["Strait of Hormuz", "Gaza Strip and West Bank", "Suez Canal", "Southern Lebanon"],
     correct: "Gaza Strip and West Bank",
   },
   {
+    lesson: "malacca",
     question: "Which sea route is one of the most strategically important for China?",
     options: ["Malacca Strait", "Dover Strait", "Berlin Canal", "Asian Sea Route"],
     correct: "Malacca Strait",
   },
   {
-    question: "Which treaty is widely known as the main security framework of the European Union?",
+    lesson: "maastricht",
+    question: "Which treaty created the EU and established its Common Foreign and Security Policy?",
     options: ["Schengen Agreement", "Maastricht Treaty", "Washington Agreement", "Paris Agreement"],
     correct: "Maastricht Treaty",
   },
   {
-    question: "What kind of security alliance does Japan currently have with the United States?",
+    lesson: "japan",
+    question: "Which alliance is based on the 1960 security treaty between Japan and the United States?",
     options: ["Japan-US Alliance", "Japan-EU Alliance", "Japan-China Friendship Treaty", "East Asia Defense Agreement"],
     correct: "Japan-US Alliance",
   },
   {
-    question: "Which geographic label is most commonly used to refer to the broader Middle East?",
+    lesson: "wana",
+    question: "What does the regional abbreviation WANA stand for?",
     options: ["North Africa", "West Asia and North Africa", "Eastern Europe", "South Asia"],
     correct: "West Asia and North Africa",
   },
@@ -640,7 +651,7 @@ function QuizSection({ questions = QUIZ_QUESTIONS, topic }: { questions?: readon
           </div>
         ) : (
           <div
-            key={activeQuiz.question}
+            className="question-card" key={activeQuiz.question}
             style={{ background: "#111922", border: "1px solid #1a2435", borderRadius: 12, padding: 20 }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
@@ -652,7 +663,7 @@ function QuizSection({ questions = QUIZ_QUESTIONS, topic }: { questions?: readon
               </div>
             </div>
 
-            <div style={{ display: "grid", gap: 10 }}>
+            <div className="quiz-options" style={{ display: "grid", gap: 10 }}>
               {activeQuiz.options.map((option) => {
                 const isSelected = selectedAnswer === option;
                 const revealCorrect = selectedAnswer !== undefined && option === activeQuiz.correct;
@@ -691,7 +702,7 @@ function QuizSection({ questions = QUIZ_QUESTIONS, topic }: { questions?: readon
             </div>
 
             {selectedAnswer && (
-              <div style={{ marginTop: 14, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
+              <div className="quiz-feedback" style={{ marginTop: 14, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
                 <QuizRabbit key={activeQuestionIndex} correct={isCorrect} answer={activeQuiz.correct} />
                 <button
                   type="button"
@@ -702,6 +713,7 @@ function QuizSection({ questions = QUIZ_QUESTIONS, topic }: { questions?: readon
                 </button>
               </div>
             )}
+            {!topic && selectedAnswer && <QuizContext id={QUIZ_QUESTIONS[activeQuestionIndex].lesson} />}
           </div>
         )}
       </div>
