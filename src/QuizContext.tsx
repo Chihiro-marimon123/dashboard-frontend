@@ -1,3 +1,4 @@
+import { januaryLessons } from "./weekly";
 import photos from "./tradePhotos.json";
 import "./quiz-context.css";
 
@@ -7,7 +8,7 @@ type Lesson = {
   text: string;
   source: string;
   link: string;
-  photo?: "gaza" | "ukraine" | "trade";
+  photo?: "gaza" | "ukraine" | "trade" | "syria" | "venezuela";
   members?: string;
 };
 
@@ -26,6 +27,7 @@ const gaza = {
 };
 
 const lessons: Record<string, Lesson> = {
+  ...januaryLessons,
   finland: {
     ...nato,
     text: "Finland joined NATO on 4 April 2023, becoming its 31st member. NATO members agree to assist one another if attacked. Sweden joined in 2024, bringing the total to 32."
@@ -93,7 +95,7 @@ export default function QuizContext({ id }: { id: string }) {
         {item.members && <p className="quiz-members">{item.members}</p>}
         {photo && <div className="quiz-photo">
           <img src={item.photo === "trade" ? "/home/trade.webp" : `/trade-photos/${item.photo}.webp`} alt={photo.caption} />
-          <span>{photo.caption} · <a href={photo.url} target="_blank" rel="noreferrer">{photo.author}</a> · <a href={`https://creativecommons.org/licenses/${photo.license}/`} target="_blank" rel="noreferrer">CC {photo.license.toUpperCase().replace("/", " ")} (cropped)</a></span>
+          <span>{photo.caption} · <a href={photo.url} target="_blank" rel="noreferrer">{photo.author}</a> · {photo.license === "PD" ? "Public domain" : <a href={`https://creativecommons.org/licenses/${photo.license}/`} target="_blank" rel="noreferrer">CC {photo.license.toUpperCase().replace("/", " ")} (cropped)</a>}</span>
         </div>}
         <a href={item.link} target="_blank" rel="noreferrer">{item.source} ↗</a>
       </div>

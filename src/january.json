@@ -1,0 +1,522 @@
+[
+  {
+    "question": "Which sequence places these events in chronological order?",
+    "options": [
+      "Minsk II → Crimea annexation → full-scale invasion",
+      "Full-scale invasion → Crimea annexation → Minsk II",
+      "Crimea annexation → Minsk II → full-scale invasion",
+      "Crimea annexation → full-scale invasion → Minsk II"
+    ],
+    "correct": "Crimea annexation → Minsk II → full-scale invasion",
+    "text": "Russia annexed Crimea in March 2014. Minsk II followed in February 2015, seven years before Russia’s full-scale invasion of Ukraine.",
+    "source": "UN",
+    "link": "https://news.un.org/en/focus/ukraine"
+  },
+  {
+    "question": "What did UN General Assembly Resolution 68/262 affirm in 2014?",
+    "options": [
+      "Ukraine’s territorial integrity within its internationally recognized borders",
+      "Recognition of Crimea as part of Russia",
+      "A UN administration for Crimea",
+      "Ukraine’s admission to NATO"
+    ],
+    "correct": "Ukraine’s territorial integrity within its internationally recognized borders",
+    "text": "The General Assembly said the March referendum could not alter Crimea’s status. The resolution distinguished control on the ground from recognition of sovereignty.",
+    "source": "UN resolution 68/262",
+    "link": "https://docs.un.org/en/A/RES/68/262"
+  },
+  {
+    "question": "What did Ukraine receive under the 1994 Budapest Memorandum?",
+    "options": [
+      "Automatic NATO membership",
+      "A permanent UN Security Council seat",
+      "A collective defence treaty with the EU",
+      "Security assurances linked to nuclear disarmament"
+    ],
+    "correct": "Security assurances linked to nuclear disarmament",
+    "text": "Ukraine agreed to join the Nuclear Non-Proliferation Treaty as a non-nuclear-weapon state. Russia, the UK and the US gave assurances that included respect for Ukraine’s existing borders.",
+    "source": "Budapest Memorandum",
+    "link": "https://docs.un.org/en/A/49/765"
+  },
+  {
+    "question": "Which two regions were central to the Minsk II provisions for eastern Ukraine?",
+    "options": [
+      "Odesa and Mykolaiv",
+      "Donetsk and Luhansk",
+      "Kyiv and Chernihiv",
+      "Kherson and Zaporizhzhia"
+    ],
+    "correct": "Donetsk and Luhansk",
+    "text": "The 2015 package addressed fighting in parts of Donetsk and Luhansk in the Donbas. It combined ceasefire measures with proposals for elections and local government.",
+    "source": "Minsk II",
+    "link": "https://docs.un.org/en/S/RES/2202(2015)"
+  },
+  {
+    "question": "Which body ran the civilian Special Monitoring Mission to Ukraine from 2014 to 2022?",
+    "options": [
+      "NATO",
+      "OSCE",
+      "European Central Bank",
+      "International Criminal Court"
+    ],
+    "correct": "OSCE",
+    "text": "The Organization for Security and Co-operation in Europe sent unarmed civilian monitors. Their mandate included observing and reporting events, rather than enforcing a settlement.",
+    "source": "OSCE",
+    "link": "https://www.osce.org/special-monitoring-mission-to-ukraine"
+  },
+  {
+    "question": "Why did the 2022 Black Sea Grain Initiative matter to importers outside Europe?",
+    "options": [
+      "It ended every sanction on Russian banks",
+      "It fixed a global price for wheat",
+      "It created an overland route through Poland",
+      "It reopened shipping from three Ukrainian ports"
+    ],
+    "correct": "It reopened shipping from three Ukrainian ports",
+    "text": "The UN and Türkiye brokered arrangements for exports from Odesa, Chornomorsk and Pivdennyi. Restoring sea access helped grain reach buyers far beyond the Black Sea.",
+    "source": "UN Grain Initiative",
+    "link": "https://www.un.org/en/black-sea-grain-initiative"
+  },
+  {
+    "question": "Which waterway connects the Black Sea directly to the Sea of Marmara?",
+    "options": [
+      "Bosporus",
+      "Dardanelles",
+      "Kerch Strait",
+      "Strait of Gibraltar"
+    ],
+    "correct": "Bosporus",
+    "text": "Ships leaving the Black Sea first pass through the Bosporus. The Dardanelles come next, connecting the Sea of Marmara to the Aegean.",
+    "source": "Turkish Straits",
+    "link": "https://www.mfa.gov.tr/the-turkish-straits.en.mfa"
+  },
+  {
+    "question": "Which organization monitors nuclear safety at the Zaporizhzhia plant?",
+    "options": [
+      "International Energy Agency",
+      "OPEC",
+      "IAEA",
+      "World Trade Organization"
+    ],
+    "correct": "IAEA",
+    "text": "The International Atomic Energy Agency established a presence at the plant in 2022. Its experts report on nuclear safety and security, including risks from loss of external power.",
+    "source": "IAEA",
+    "link": "https://www.iaea.org/nuclear-safety-and-security-in-ukraine"
+  },
+  {
+    "question": "If Ukraine’s GDP index was 100 before a 28.8% fall and a 5.5% rebound, where did it finish?",
+    "options": [
+      "About 75.1",
+      "About 76.7",
+      "About 94.5",
+      "About 105.5"
+    ],
+    "correct": "About 75.1",
+    "text": "After the fall, output stood at 71.2. The rebound applied to that lower base, so 71.2 × 1.055 gives about 75.1.",
+    "source": "World Bank",
+    "link": "https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG?locations=UA"
+  },
+  {
+    "question": "What did the EU’s 2022 activation of temporary protection provide to eligible people fleeing Ukraine?",
+    "options": [
+      "Automatic EU citizenship",
+      "A permanent right to vote in EU elections",
+      "A requirement to remain in the first EU country entered",
+      "Residence and access to work without first completing an individual asylum claim"
+    ],
+    "correct": "Residence and access to work without first completing an individual asylum claim",
+    "text": "The EU used a directive adopted in 2001 for the first time. It gave eligible displaced people rapid access to residence, work, health care and education.",
+    "source": "EU Council",
+    "link": "https://www.consilium.europa.eu/en/policies/refugee-inflow-from-ukraine/"
+  },
+  {
+    "question": "Which document proposed separate Arab and Jewish states and a special international regime for Jerusalem?",
+    "options": [
+      "The Balfour Declaration",
+      "The Oslo II Agreement",
+      "UN Security Council Resolution 242",
+      "UN General Assembly Resolution 181"
+    ],
+    "correct": "UN General Assembly Resolution 181",
+    "text": "In 1947 the General Assembly recommended partition of Mandatory Palestine. Jerusalem was to be administered separately under an international regime.",
+    "source": "UN history",
+    "link": "https://www.un.org/unispal/history/"
+  },
+  {
+    "question": "What did the Green Line originally mark?",
+    "options": [
+      "The route of the Suez Canal",
+      "The 1949 armistice lines",
+      "The proposed borders of the 1947 partition plan",
+      "The boundary between Areas A and B"
+    ],
+    "correct": "The 1949 armistice lines",
+    "text": "Israel and neighbouring states agreed to armistice lines after the 1948 war. The lines did not settle permanent borders.",
+    "source": "UN OCHA",
+    "link": "https://www.ochaopt.org/"
+  },
+  {
+    "question": "Which pair came under Israeli occupation in the June 1967 war?",
+    "options": [
+      "Gaza and the West Bank, including East Jerusalem",
+      "Gaza and southern Lebanon",
+      "Jordan and the West Bank",
+      "East Jerusalem and the entire Sinai coast of Saudi Arabia"
+    ],
+    "correct": "Gaza and the West Bank, including East Jerusalem",
+    "text": "Israel captured Gaza from Egyptian administration and the West Bank, including East Jerusalem, from Jordan. Their status remains central to the conflict.",
+    "source": "UN history",
+    "link": "https://www.un.org/unispal/history/"
+  },
+  {
+    "question": "Which parties exchanged letters of mutual recognition in September 1993?",
+    "options": [
+      "Israel and Hamas",
+      "Egypt and Jordan",
+      "Israel and the Palestine Liberation Organization",
+      "The Palestinian Authority and the UN"
+    ],
+    "correct": "Israel and the Palestine Liberation Organization",
+    "text": "The PLO recognized Israel’s right to exist in peace and security. Israel recognized the PLO as the representative of the Palestinian people for negotiations.",
+    "source": "US Office of the Historian",
+    "link": "https://history.state.gov/milestones/1993-2000/oslo"
+  },
+  {
+    "question": "Which issue did the Oslo process leave for permanent-status negotiations?",
+    "options": [
+      "The creation of interim self-government",
+      "The status of Jerusalem",
+      "The duration of the interim period",
+      "The establishment of a joint liaison committee"
+    ],
+    "correct": "The status of Jerusalem",
+    "text": "The Oslo Declaration of Principles set up an interim process. Jerusalem, borders, refugees, settlements and security arrangements were among the questions deferred.",
+    "source": "Oslo Declaration",
+    "link": "https://avalon.law.yale.edu/20th_century/isrplo.asp"
+  },
+  {
+    "question": "Under Oslo II, what was distinctive about Area C in the West Bank?",
+    "options": [
+      "The UN took over all administration",
+      "It became part of Gaza",
+      "Jordan assumed responsibility for policing",
+      "Israel retained civil and security control in the interim division"
+    ],
+    "correct": "Israel retained civil and security control in the interim division",
+    "text": "Oslo II divided the West Bank into Areas A, B and C with different allocations of authority. Area C remained under Israeli control pending further transfers.",
+    "source": "UN OCHA",
+    "link": "https://www.ochaopt.org/"
+  },
+  {
+    "question": "Which change in 2007 deepened the political division between Gaza and the West Bank?",
+    "options": [
+      "Hamas took control of Gaza",
+      "The PLO was established",
+      "Egypt annexed Gaza",
+      "The Oslo Declaration was signed"
+    ],
+    "correct": "Hamas took control of Gaza",
+    "text": "After fighting with Fatah, Hamas took control of Gaza in 2007. The Fatah-led Palestinian Authority continued administering parts of the West Bank.",
+    "source": "UN history",
+    "link": "https://www.un.org/unispal/history/"
+  },
+  {
+    "question": "Which crossing connects the Gaza Strip to Egypt?",
+    "options": [
+      "Allenby Bridge",
+      "Erez",
+      "Rafah",
+      "Sheikh Hussein Bridge"
+    ],
+    "correct": "Rafah",
+    "text": "Rafah is at Gaza’s southern edge on the Egyptian border. Its location makes it important for civilian movement and medical evacuations when open.",
+    "source": "UN OCHA",
+    "link": "https://www.ochaopt.org/"
+  },
+  {
+    "question": "Which event immediately preceded Israel’s military campaign in Gaza in October 2023?",
+    "options": [
+      "The signing of Oslo II",
+      "The first intifada",
+      "Hamas-led attacks on southern Israel on 7 October",
+      "Israel’s withdrawal of settlements from Gaza"
+    ],
+    "correct": "Hamas-led attacks on southern Israel on 7 October",
+    "text": "Hamas and other armed groups attacked Israel, killing civilians and taking hostages. Israel’s subsequent campaign in Gaza caused extensive civilian deaths and displacement.",
+    "source": "UN OCHA",
+    "link": "https://www.ochaopt.org/"
+  },
+  {
+    "question": "Why can’t a West Bank and Gaza GDP figure be read as a Gaza-only figure?",
+    "options": [
+      "It measures Israeli GDP alone",
+      "It aggregates two territories with different economic conditions",
+      "It reports only the value of foreign aid",
+      "It excludes services by definition"
+    ],
+    "correct": "It aggregates two territories with different economic conditions",
+    "text": "The World Bank series on Map B covers both the West Bank and Gaza. A change in the combined figure can conceal much sharper changes in one territory.",
+    "source": "World Bank",
+    "link": "https://data.worldbank.org/country/west-bank-and-gaza"
+  },
+  {
+    "question": "Which southern city became an early focus of Syria’s 2011 uprising after schoolchildren were detained?",
+    "options": [
+      "Aleppo",
+      "Daraa",
+      "Raqqa",
+      "Latakia"
+    ],
+    "correct": "Daraa",
+    "text": "Protests in Daraa followed the detention of children accused of writing anti-government graffiti. The government’s violent response helped spread protests across Syria.",
+    "source": "Britannica",
+    "link": "https://www.britannica.com/event/Syrian-Civil-War"
+  },
+  {
+    "question": "Which event came first in the Syrian conflict?",
+    "options": [
+      "The fall of eastern Aleppo to government forces",
+      "Russia’s direct military intervention",
+      "The outbreak of protests in Daraa",
+      "The declaration of an ISIS caliphate"
+    ],
+    "correct": "The outbreak of protests in Daraa",
+    "text": "The protests began in 2011. ISIS declared its caliphate in 2014, Russia intervened directly in 2015 and government forces retook eastern Aleppo in 2016.",
+    "source": "Britannica",
+    "link": "https://www.britannica.com/event/Syrian-Civil-War"
+  },
+  {
+    "question": "Which country began an air campaign in 2015 in support of Bashar al-Assad’s government?",
+    "options": [
+      "Russia",
+      "France",
+      "United States",
+      "United Kingdom"
+    ],
+    "correct": "Russia",
+    "text": "Russia began air strikes in September 2015 in support of the Syrian government. The US-led coalition had already begun a separate campaign targeting ISIS.",
+    "source": "Britannica",
+    "link": "https://www.britannica.com/event/Syrian-Civil-War"
+  },
+  {
+    "question": "Which city served as the main Syrian center of ISIS rule before its capture in 2017?",
+    "options": [
+      "Homs",
+      "Damascus",
+      "Tartus",
+      "Raqqa"
+    ],
+    "correct": "Raqqa",
+    "text": "ISIS used Raqqa as its de facto capital in Syria. The Syrian Democratic Forces captured the city with support from the US-led coalition.",
+    "source": "Britannica",
+    "link": "https://www.britannica.com/event/Syrian-Civil-War"
+  },
+  {
+    "question": "Who drew up the 2012 Geneva Communiqué calling for a transitional governing body?",
+    "options": [
+      "The Action Group for Syria",
+      "The International Criminal Court",
+      "The World Trade Organization",
+      "The Arab League acting alone"
+    ],
+    "correct": "The Action Group for Syria",
+    "text": "An international group convened in Geneva proposed a transitional governing body with full executive powers. Its membership was to be determined by mutual consent.",
+    "source": "Geneva Communiqué",
+    "link": "https://docs.un.org/en/S/2012/522"
+  },
+  {
+    "question": "What did UN Security Council Resolution 2254 of 2015 call for?",
+    "options": [
+      "Permanent partition of Syria",
+      "Admission of Syria to the EU",
+      "A Syrian-led political process and a new constitution",
+      "Transfer of Syrian territory to the UN"
+    ],
+    "correct": "A Syrian-led political process and a new constitution",
+    "text": "The resolution backed UN-facilitated talks between the government and opposition. It envisaged inclusive governance, constitutional drafting and elections under UN supervision.",
+    "source": "UN resolution 2254",
+    "link": "https://docs.un.org/en/S/RES/2254(2015)"
+  },
+  {
+    "question": "Why was the Bab al-Hawa crossing important for humanitarian relief?",
+    "options": [
+      "It served as Syria’s largest seaport",
+      "It connected Jordan with southern Iraq",
+      "It linked Damascus directly to Lebanon by rail",
+      "It connected Türkiye with northwestern Syria"
+    ],
+    "correct": "It connected Türkiye with northwestern Syria",
+    "text": "Bab al-Hawa connects Türkiye to Idlib province. It became a major route for delivering aid to civilians outside Syrian government control.",
+    "source": "UN OCHA",
+    "link": "https://www.unocha.org/syrian-arab-republic"
+  },
+  {
+    "question": "How does UNHCR distinguish an internally displaced Syrian from a refugee abroad?",
+    "options": [
+      "The displaced person must live in a camp",
+      "The displaced person remains within Syria",
+      "The distinction depends only on age",
+      "Refugees must leave by sea"
+    ],
+    "correct": "The displaced person remains within Syria",
+    "text": "Internally displaced people flee their homes without crossing an international border. Refugees have crossed a border and meet the applicable criteria for international protection.",
+    "source": "UNHCR",
+    "link": "https://www.unhcr.org/about-unhcr/who-we-protect/internally-displaced-people"
+  },
+  {
+    "question": "Why did the February 2023 earthquakes pose particular challenges in northwestern Syria?",
+    "options": [
+      "The affected area was entirely uninhabited",
+      "Syria had no land border with Türkiye",
+      "Existing displacement and damaged infrastructure hindered relief",
+      "All displaced families had already returned home"
+    ],
+    "correct": "Existing displacement and damaged infrastructure hindered relief",
+    "text": "Years of conflict had damaged hospitals and left many people in temporary shelter. The earthquakes also disrupted roads and aid networks across the Turkish border.",
+    "source": "UN OCHA",
+    "link": "https://www.unocha.org/syrian-arab-republic"
+  },
+  {
+    "question": "Which event marked the end of Bashar al-Assad’s rule in December 2024?",
+    "options": [
+      "Opposition forces entered Damascus",
+      "ISIS lost its last territorial enclave",
+      "The first Geneva talks opened",
+      "Russia began its air campaign"
+    ],
+    "correct": "Opposition forces entered Damascus",
+    "text": "An opposition offensive reached Damascus on 8 December 2024 and Assad fled Syria. The fall of his government began a political transition without ending every local conflict.",
+    "source": "UN Syria",
+    "link": "https://syria.un.org/en"
+  },
+  {
+    "question": "Why can Venezuela have very large oil reserves but much lower daily output?",
+    "options": [
+      "Reserves measure annual exports",
+      "Output always equals proven reserves",
+      "Reserves are a stock, while production depends on capacity and investment",
+      "All Venezuelan oil is ready to use without refining"
+    ],
+    "correct": "Reserves are a stock, while production depends on capacity and investment",
+    "text": "Reserves estimate recoverable oil underground. Extraction and transport require functioning infrastructure, workers and financing, especially for extra-heavy crude.",
+    "source": "US EIA",
+    "link": "https://www.eia.gov/international/analysis/country/VEN"
+  },
+  {
+    "question": "Why is diluent important for much of the Orinoco Belt’s crude?",
+    "options": [
+      "It converts crude directly into gasoline",
+      "It replaces every stage of refining",
+      "It increases the oil’s sulfur content by design",
+      "It reduces viscosity so the oil can flow through pipelines"
+    ],
+    "correct": "It reduces viscosity so the oil can flow through pipelines",
+    "text": "Extra-heavy crude is difficult to move through pipelines. Mixing it with lighter hydrocarbons makes transport easier, so shortages can constrain exports.",
+    "source": "US EIA",
+    "link": "https://www.eia.gov/international/analysis/country/VEN"
+  },
+  {
+    "question": "What role does PDVSA play in Venezuela’s economy?",
+    "options": [
+      "It is the state-owned oil company",
+      "It sets interest rates as the central bank",
+      "It is the national election authority",
+      "It administers the country’s refugee program"
+    ],
+    "correct": "It is the state-owned oil company",
+    "text": "Petróleos de Venezuela operates across the oil industry. Its exports have historically provided both government revenue and foreign currency.",
+    "source": "US EIA",
+    "link": "https://www.eia.gov/international/analysis/country/VEN"
+  },
+  {
+    "question": "Why can a sharp fall in oil export revenue reduce imports of unrelated goods?",
+    "options": [
+      "It automatically raises domestic wheat production",
+      "It leaves fewer foreign currency earnings to pay suppliers",
+      "It legally prohibits all imports",
+      "It eliminates demand for medicines"
+    ],
+    "correct": "It leaves fewer foreign currency earnings to pay suppliers",
+    "text": "Foreign suppliers often require payment in hard currency. When export receipts fall, businesses can struggle to pay for imported food, medicine and machinery.",
+    "source": "US EIA",
+    "link": "https://www.eia.gov/international/analysis/country/VEN"
+  },
+  {
+    "question": "Which sequence best describes the timing of Venezuela’s economic crisis and US sanctions?",
+    "options": [
+      "PDVSA sanctions → 2014 price slump → financial restrictions",
+      "Oil price slump in 2014 → financial restrictions in 2017 → PDVSA sanctions in 2019",
+      "Financial restrictions → PDVSA sanctions → 2014 price slump",
+      "2014 price slump → PDVSA sanctions → 2017 financial restrictions"
+    ],
+    "correct": "Oil price slump in 2014 → financial restrictions in 2017 → PDVSA sanctions in 2019",
+    "text": "Venezuela’s economy was already contracting before the broad US financial restrictions of 2017. The 2019 designation of PDVSA added further pressure on the oil sector.",
+    "source": "US GAO",
+    "link": "https://www.gao.gov/products/gao-21-239"
+  },
+  {
+    "question": "Which institution did opposition parties win control of in the December 2015 election?",
+    "options": [
+      "National Assembly",
+      "Supreme Tribunal of Justice",
+      "National Electoral Council",
+      "Presidency"
+    ],
+    "correct": "National Assembly",
+    "text": "The opposition coalition won a legislative majority. Disputes over the assembly’s authority intensified the conflict between the legislature and Nicolás Maduro’s government.",
+    "source": "Britannica",
+    "link": "https://www.britannica.com/place/Venezuela"
+  },
+  {
+    "question": "What evidence was central to disputes over Venezuela’s July 2024 presidential result?",
+    "options": [
+      "Monthly oil production reports",
+      "The 2015 legislative seat count",
+      "Central bank exchange-rate tables",
+      "Polling-station tally sheets known as actas"
+    ],
+    "correct": "Polling-station tally sheets known as actas",
+    "text": "The electoral authority announced Maduro as the winner without publishing complete polling-station results. The opposition published copies of tally sheets indicating a victory for Edmundo González.",
+    "source": "Carter Center",
+    "link": "https://www.cartercenter.org/news/pr/2024/venezuela-073024.html"
+  },
+  {
+    "question": "Which international body coordinates the R4V platform with UNHCR?",
+    "options": [
+      "International Monetary Fund",
+      "World Trade Organization",
+      "International Organization for Migration",
+      "Organization of Petroleum Exporting Countries"
+    ],
+    "correct": "International Organization for Migration",
+    "text": "UNHCR and the International Organization for Migration co-lead R4V. It coordinates assistance for refugees and migrants from Venezuela and the communities hosting them.",
+    "source": "R4V",
+    "link": "https://www.r4v.info/en"
+  },
+  {
+    "question": "Which neighboring country is linked to Venezuela by the Simón Bolívar International Bridge near Cúcuta?",
+    "options": [
+      "Brazil",
+      "Guyana",
+      "Colombia",
+      "Ecuador"
+    ],
+    "correct": "Colombia",
+    "text": "The bridge connects the area around Cúcuta in Colombia with San Antonio del Táchira in Venezuela. It is a major crossing for families, commuters and traders.",
+    "source": "UNHCR",
+    "link": "https://www.unhcr.org/emergencies/venezuela-situation"
+  },
+  {
+    "question": "How does the Essequibo dispute differ from Venezuela’s domestic political crisis?",
+    "options": [
+      "It concerns a territorial claim involving Guyana",
+      "It concerns control of the National Assembly",
+      "It concerns the currency used to pay public employees",
+      "It concerns the counting of presidential ballots"
+    ],
+    "correct": "It concerns a territorial claim involving Guyana",
+    "text": "Guyana administers the Essequibo region, which Venezuela claims. The case before the International Court of Justice concerns the validity of an 1899 arbitral award and the boundary between the countries.",
+    "source": "ICJ",
+    "link": "https://www.icj-cij.org/case/171"
+  }
+]

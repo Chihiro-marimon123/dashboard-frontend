@@ -1,3 +1,4 @@
+import { editions, weekAt } from "./weekly";
 import QuizContext from "./QuizContext";
 import TradeHome, { tradeIndex } from "./components/TradeHome";
 import { reviews, type Question } from "./reviews";
@@ -547,7 +548,15 @@ const QUIZ_QUESTIONS = [
   },
 ] as const;
 
-function QuizRabbit({ correct, answer }: { correct: boolean; answer: string }) {
+function resultRank(score: number) {
+  if (score === 10) return { name: "Master", greeting: "Perfect!" } as const;
+  if (score >= 8) return { name: "Scholar", greeting: "Close!" } as const;
+  if (score >= 5) return { name: "Explorer", greeting: "Good!" } as const;
+  return { name: "Student", greeting: "Nice Try!" } as const;
+}
+
+function QuizRabbit({ correct, answer, result }: { correct: boolean; answer: string; result?: ReturnType<typeof resultRank> }) {
+  const rank = result?.name;
   return (
     <div role="status" style={{ display: "flex", alignItems: "center", gap: 12 }}>
       <style>{`
@@ -561,7 +570,7 @@ function QuizRabbit({ correct, answer }: { correct: boolean; answer: string }) {
           .quiz-ear { animation: quizDroop .45s ease-out }
         }
       `}</style>
-      <svg aria-hidden="true" width="78" height="88" viewBox="0 0 80 90" style={{ flexShrink: 0 }}>
+      <svg aria-hidden="true" width={rank ? 108 : 78} height={rank ? 120 : 88} viewBox="0 0 80 90" style={{ flexShrink: 0 }}>
         <ellipse cx="40" cy="85" rx="23" ry="4" fill="#0006"/>
         {correct && <path fill="#ffcb52" d="M9 14l2 7 6 2-6 2-2 7-2-7-6-2 6-2zM69 5l2 7 6 2-6 2-2 7-2-7-6-2 6-2z"/>}
         <g className={correct ? "quiz-hop" : undefined} fill="#fff8ed">
@@ -582,20 +591,63 @@ function QuizRabbit({ correct, answer }: { correct: boolean; answer: string }) {
             <path d={correct ? "M25 45q4-8 8 0M47 45q4-8 8 0M36 52q4 10 8 0" : "M25 43q4 5 8 0M47 43q4 5 8 0M37 56q3-5 6 0"}/>
             <path d="M39 49h2"/>
           </g>
+          {rank === "Master" && <g>
+            <path fill="#243252" d="M24 66L12 82Q40 89 68 82L56 66Z"/>
+            <path d="M27 65L40 77L53 65" fill="none" stroke="#ffd060" strokeWidth="4"/>
+            <path fill="#26375d" d="M19 21H61V32Q40 24 19 32Z"/>
+            <path fill="#13203c" stroke="#ffd060" d="M6 18L40 7L74 18L40 28Z"/>
+            <path d="M40 18L69 20V39" stroke="#ffcd49" fill="none" strokeWidth="2"/>
+            <path fill="#ffcd49" d="M69 34L65 44H73Z"/>
+          </g>}
+          {rank === "Scholar" && <g>
+            <path fill="#7b56c4" d="M22 27Q7 11 39 11T59 27Q40 22 22 27"/>
+            <path stroke="#e6cbff" strokeWidth="3" d="M38 12L41 7"/>
+            <g fill="none" stroke="#35274a" strokeWidth="2">
+              <circle cx="29" cy="44" r="8"/><circle cx="51" cy="44" r="8"/><path d="M37 44H43"/>
+            </g>
+            <path fill="#7b56c4" d="M23 65L40 70L57 65V78L40 72L23 78Z"/>
+          </g>}
+          {rank === "Explorer" && <g>
+            <path fill="#c99445" d="M18 28Q20 9 40 10Q60 9 62 28Z"/>
+            <path stroke="#644120" strokeWidth="5" d="M19 23H61"/>
+            <ellipse cx="40" cy="28" rx="33" ry="4" fill="#edbb69"/>
+            <path fill="#269881" d="M21 62Q40 70 59 62L40 81Z"/>
+          </g>}
+          {rank === "Student" && <g>
+            <path fill="#3d8df5" d="M19 28Q24 8 44 13Q58 14 63 29Z"/>
+            <ellipse cx="55" cy="29" rx="19" ry="4" fill="#225bb2"/>
+            <path fill="#ff795e" d="M23 63Q40 70 57 63L54 72L48 71L54 82L46 84L40 72L25 71Z"/>
+          </g>}
         </g>
       </svg>
       <div style={{ position: "relative", background: correct ? "#bcf5da" : "#ffdadc", color: "#192333", borderRadius: 14, padding: "10px 15px", fontSize: 14 }}>
         <span aria-hidden="true" style={{ position: "absolute", left: -5, top: "50%", width: 12, height: 12, background: "inherit", transform: "translateY(-50%) rotate(45deg)" }}/>
-        <strong style={{ fontSize: 17 }}>{correct ? "Correct!" : "Incorrect!"}</strong>
+        <strong style={{ fontSize: 17 }}>{result ? result.greeting + " You're " + (rank === "Explorer" ? "an " : "a ") + rank + "!" : correct ? "Correct!" : "Incorrect!"}</strong>
         {!correct && <div>The correct answer is: {answer}</div>}
       </div>
     </div>
   )
 }
 
-function QuizSection({ questions = QUIZ_QUESTIONS, topic }: { questions?: readonly Question[]; topic?: string }) {
+function QuizSection({ questions: review, topic }: { questions?: readonly Question[]; topic?: string }) {
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, string>>({});
   const [activeQuestionIndex, setActiveQuestionIndex] = useState(0);
+
+  // Freeze the edition after the first answer, even across a Monday rollover.
+  const [edition, setEdition] = useState(() => weekAt(Date.now()));
+  const weekly = !topic && editions[edition];
+  const finalQuestions = weekly ? weekly.questions : QUIZ_QUESTIONS;
+  const questions: readonly Question[] = review ?? finalQuestions;
+  useEffect(() => {
+    if (topic || Object.keys(selectedAnswers).length) return;
+    const refresh = () => setEdition(weekAt(Date.now()));
+    const timer = window.setInterval(refresh, 1000);
+    window.addEventListener("focus", refresh);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [topic, selectedAnswers]);
 
   const handleSelect = (questionIndex: number, value: string) => {
     if (selectedAnswers[questionIndex] !== undefined) return;
@@ -606,6 +658,7 @@ function QuizSection({ questions = QUIZ_QUESTIONS, topic }: { questions?: readon
   };
 
   const restartQuiz = () => {
+    setEdition(weekAt(Date.now()));
     setSelectedAnswers({});
     setActiveQuestionIndex(0);
   };
@@ -630,7 +683,7 @@ function QuizSection({ questions = QUIZ_QUESTIONS, topic }: { questions?: readon
         </h2>
 
         <div style={{ marginBottom: 12, color: "#7a8899", fontSize: 13, fontFamily: "JetBrains Mono, monospace" }}>
-          {isComplete ? "QUIZ COMPLETE" : `QUESTION ${activeQuestionIndex + 1} OF ${questions.length}`}
+          {weekly && <strong style={{color:"#ffda72"}}>{weekly.title} · </strong>}{isComplete ? "QUIZ COMPLETE" : `QUESTION ${activeQuestionIndex + 1} OF ${questions.length}`}
         </div>
         <div style={{ height: 4, background: "#1a2435", borderRadius: 4, marginBottom: 18, overflow: "hidden" }}>
           <div style={{ width: `${(activeQuestionIndex / questions.length) * 100}%`, height: "100%", background: "#dfa92a", transition: "width 0.2s ease" }} />
@@ -638,6 +691,7 @@ function QuizSection({ questions = QUIZ_QUESTIONS, topic }: { questions?: readon
 
         {isComplete ? (
           <div style={{ background: "#111922", border: "1px solid #1a2435", borderRadius: 12, padding: 24 }}>
+            {!topic && <QuizRabbit correct answer="" result={resultRank(score)} />}
             <div style={{ color: "#dde4ee", fontSize: 20, fontWeight: 600, marginBottom: 8 }}>
               You scored {score} out of {questions.length}
             </div>
@@ -648,6 +702,29 @@ function QuizSection({ questions = QUIZ_QUESTIONS, topic }: { questions?: readon
             >
               Try again
             </button>
+            {!topic && <div className="quiz-review">
+              <h3>Review all answers</h3>
+              {finalQuestions.map((q, i) => {
+                const chosen = selectedAnswers[i];
+                const passed = chosen === q.correct;
+                return <article key={q.lesson}>
+                  <strong style={{ color: passed ? "#7be6ae" : "#ffaaa5" }}>
+                    Q{i + 1} · {passed ? "Correct" : "Incorrect"}
+                  </strong>
+                  <h4>{q.question}</h4>
+                  <ol type="A">
+                    {q.options.map(option => (
+                      <li key={option} className={option === q.correct ? "right" : option === chosen ? "wrong" : ""}>
+                        {option}
+                        {option === chosen && <b> · Your answer</b>}
+                        {option === q.correct && <b> · Correct answer</b>}
+                      </li>
+                    ))}
+                  </ol>
+                  <QuizContext id={q.lesson} />
+                </article>;
+              })}
+            </div>}
           </div>
         ) : (
           <div
@@ -713,7 +790,7 @@ function QuizSection({ questions = QUIZ_QUESTIONS, topic }: { questions?: readon
                 </button>
               </div>
             )}
-            {!topic && selectedAnswer && <QuizContext id={QUIZ_QUESTIONS[activeQuestionIndex].lesson} />}
+            {!topic && selectedAnswer && <QuizContext id={finalQuestions[activeQuestionIndex].lesson} />}
           </div>
         )}
       </div>
