@@ -72,7 +72,7 @@ const lessons: Record<string, Lesson> = {
   },
   wana: {
     map: "wana", caption: "Western Asia and Northern Africa · UN statistical regions",
-    text: "WANA stands for West Asia and North Africa. Its boundaries vary by source. The map uses UN statistical groupings, which place Egypt in Northern Africa and Jordan in Western Asia.",
+    text: "WANA (West Asia and North Africa) has no single agreed boundary. This map uses UN statistical regions. Sudan falls in Northern Africa and Türkiye in Western Asia, while Mauritania falls in Western Africa and Iran in Southern Asia.",
     source: "UN Statistics Division", link: "https://unstats.un.org/unsd/methodology/m49/"
   }
 };

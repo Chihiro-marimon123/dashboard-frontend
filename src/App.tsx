@@ -542,9 +542,9 @@ const QUIZ_QUESTIONS = [
   },
   {
     lesson: "wana",
-    question: "What does the regional abbreviation WANA stand for?",
-    options: ["North Africa", "West Asia and North Africa", "Eastern Europe", "South Asia"],
-    correct: "West Asia and North Africa",
+    question: "Using the UN regions on our WANA map, which pair falls in Northern Africa and Western Asia, respectively?",
+    options: ["Mauritania and Türkiye", "Sudan and Türkiye", "Sudan and Iran", "Mauritania and Iran"],
+    correct: "Sudan and Türkiye",
   },
 ] as const;
 
@@ -692,7 +692,7 @@ function QuizSection({ questions: review, topic }: { questions?: readonly Questi
         {isComplete ? (
           <div style={{ background: "#111922", border: "1px solid #1a2435", borderRadius: 12, padding: 24 }}>
             {!topic && <QuizRabbit correct answer="" result={resultRank(score)} />}
-            <div style={{ color: "#dde4ee", fontSize: 20, fontWeight: 600, marginBottom: 8 }}>
+            <div className={topic ? undefined : "review-score"} style={{ color: "#dde4ee", fontSize: 20, fontWeight: 600, marginBottom: 8 }}>
               You scored {score} out of {questions.length}
             </div>
             <button

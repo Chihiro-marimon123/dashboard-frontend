@@ -34,3 +34,13 @@
 .quiz-review li.right {color:#98ebbe;background:#10392e}
 .quiz-review li.wrong {color:#ffbdb9;background:#48232b}
 @media(max-width:799px){.quiz-review ol{grid-template-columns:1fr}}
+
+.review-score {
+  position: sticky;
+  top: 61px;
+  z-index: 5;
+  background: #111922;
+  margin-inline: -24px;
+  padding: 12px 24px;
+  border-bottom: 1px solid #425267;
+}
